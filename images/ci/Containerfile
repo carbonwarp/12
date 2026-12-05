@@ -1,0 +1,66 @@
+FROM quay.io/fedora/fedora:44
+
+ARG TARGETARCH
+ARG NFPM_VERSION=2.49.0
+ARG PNPM_VERSION=11
+ARG ASTRO_VERSION=latest
+
+ENV CI=true \
+    ASTRO_TELEMETRY_DISABLED=1
+
+LABEL org.opencontainers.image.title="Carbonwarp CI Image" \
+      org.opencontainers.image.description="Image for Carbonwarp CI" \
+      org.opencontainers.image.version="1.0.0" \
+      org.opencontainers.image.authors="Carbonwarp and/or its affiliates <support@carbonwarp.com>" \
+      org.opencontainers.image.url="https://carbonwarp.com" \
+      org.opencontainers.image.source="https://github.com/carbonwarp/12/images/ci" \
+      org.opencontainers.image.licenses="GPL-V3"
+
+RUN printf '%s\n' \
+  'NAME="carbonwarp-ci"' \
+  'PRETTY_NAME="Carbonwarp CI"' \
+  'ID=carbonwarp' \
+  'VERSION_CODENAME=ci' \
+  'ICON=carbonwarp' \
+  > /etc/os-release
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+      nodejs24-bin \
+      nodejs24-npm-bin \
+      git \
+      neovim python3-neovim ripgrep fd-find \
+      tar gzip gcc \
+      libselinux-devel pam-devel \
+      findutils \
+      curl \
+      ca-certificates \
+    && dnf clean all
+
+RUN set -eux; \
+    case "$TARGETARCH" in \
+      amd64) asset_arch="x86_64" ;; \
+      arm64) asset_arch="aarch64" ;; \
+      *) echo "Unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    rpm="nfpm-${NFPM_VERSION}-1.${asset_arch}.rpm"; \
+    RPM_PATH="$(mktemp --suffix=.rpm)"; \
+    curl -fL "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/${rpm}" -o "$RPM_PATH"; \
+    dnf install -y "$RPM_PATH"; \
+    rm -f "$RPM_PATH"; \
+    dnf clean all
+
+RUN npm install -g \
+      "pnpm@${PNPM_VERSION}" \
+      "astro@${ASTRO_VERSION}" \
+    && npm cache clean --force
+
+RUN node --version \
+    && npm --version \
+    && pnpm --version \
+    && astro --version \
+    && nfpm --version
+
+
+EXPOSE 8000-8400/tcp
+CMD ["/bin/bash"]
+
