@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://nfpm.goreleaser.com/schema.json
+
+name: cw-software
+arch: all
+platform: linux
+version: 110.0.1
+release: 1
+
+maintainer: Carbonwarp <support@carbonwarp.com>
+vendor: Carbonwarp
+homepage: https://github.com/carbonwarp/cw-software
+license: MIT
+description: Software store for Carbonwarp.
+
+depends:
+  - python3
+  - python3-gobject
+  - gtk4
+  - libadwaita
+  - flatpak
+  - dnf
+  - rpm-ostree
+  - rpm
+  - systemd
+  - zstd
+  - gzip
+  - xz
+  - bzip2
+  
+contents:
+  - src: src/cw_software
+    dst: /usr/lib/cw_software
+    type: tree
+
+  - src: src/bin/
+    dst: /usr/bin/
+    type: tree
+
+  - src: src/data/com.carbonwarp.software.desktop
+    dst: /usr/share/applications/com.carbonwarp.software.desktop
+    file_info:
+      mode: 0644
+
+  - src: src/data/software.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/cw-software.svg
+    file_info:
+      mode: 0644
+ 
+scripts:
+  preinstall: src/scripts/preinst.sh
+  postinstall: src/scripts/postinst.sh
+
+rpm:
+  buildhost: milkyway
+  signature:
+    key_file: ../../private.asc
+

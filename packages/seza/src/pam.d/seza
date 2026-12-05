@@ -1,0 +1,3 @@
+account  required  pam_seza.so
+session  required  pam_seza.so
+

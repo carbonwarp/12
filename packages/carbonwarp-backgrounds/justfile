@@ -1,0 +1,4 @@
+default:
+  rm -rf dist
+  mkdir -p dist
+  nfpm package  --packager rpm   --target dist/carbonwarp-backgrounds.rpm

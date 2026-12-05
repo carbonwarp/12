@@ -1,0 +1,32 @@
+name: seza
+platform: linux
+arch: all
+version: 1.0.0
+maintainer: Carbonwarp
+homepage: https://carbonwarp.com
+description: Lock SELinux, Protect Grub, and More !
+license: GPL-v3
+
+contents:
+  - src: src/systemd
+    dst: /usr/lib/systemd/system/
+    type: tree
+  - src: src/systemd-preset/20-seza.preset
+    dst: /usr/lib/systemd/system-preset/20-seza.preset  
+  -  src: src/libexec
+     dst: /usr/libexec/
+     type: tree 
+
+  -  src: src/pam.d/seza
+     dst: /usr/lib/pam.d/seza    
+  -  src: dist/pam_seza.so
+     dst: /usr/lib64/security/pam_seza.so
+
+scripts:
+     postinstall: src/scripts/post.sh
+
+rpm:
+  buildhost: milkyway
+  signature:
+    key_file: ../../private.asc
+

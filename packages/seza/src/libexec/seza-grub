@@ -1,0 +1,12 @@
+#! /usr/bin/env bash
+set -euo pipefail
+
+if [[ -f /boot/grub2/grub.cfg.seza.grub.bak || -f /boot/grub2/user.cfg.seza.grub.bak ]]; then
+  rm -f /boot/grub2/{grub,user}.cfg.seza.grub.bak
+fi
+
+cp -a /boot/grub2/grub.cfg /boot/grub2/grub.cfg.seza.grub.bak
+cp -a /boot/grub2/user.cfg /boot/grub2/user.cfg.seza.grub.bak
+
+
+sync

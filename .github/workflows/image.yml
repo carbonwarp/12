@@ -1,5 +1,4 @@
-name: Build and push image
-
+name: Build OS Image
 on:
   push:
     tags:

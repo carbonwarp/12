@@ -1,0 +1,31 @@
+#!/usr/bin/bash
+set -u
+ISSUE=/run/issue.d/50-seza.issue
+
+fail() {
+    logger -p auth.crit -t selinux-enforce "BLOCKED: $1"
+    mkdir -p /run/issue.d
+    printf '\n*** SELinux guard: %s. Graphical login is disabled. ***\n\n' "$1" > "$ISSUE"
+    exit 1
+}
+
+# Live media: do nothing
+if mountpoint -q /run/initramfs/live; then
+    exit 0
+fi
+
+# SELinux must be active
+grep -qw selinux /sys/kernel/security/lsm 2>/dev/null || fail "SELinux is not the active LSM"
+[ -d /sys/fs/selinux ] || fail "SELinux is not loaded"
+
+# Force enforcing
+if [ "$(cat /sys/fs/selinux/enforce)" != 1 ]; then
+    logger -p auth.alert -t selinux-enforce "Booted permissive, forcing enforcing"
+    /usr/sbin/setenforce 1 || fail "could not set enforcing mode"
+fi
+
+# Lock policy changes
+/usr/sbin/setsebool secure_mode_policyload=on || fail "could not enable policy lock"
+[ "$(/usr/sbin/getsebool secure_mode_policyload | awk '{print $3}')" = "on" ] \
+    || fail "policy lock is not active"
+exit 0

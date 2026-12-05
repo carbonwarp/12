@@ -1,0 +1,14 @@
+[Unit]
+Description=Force SELinux enforcing, lock policy changes, block login (via pam) if SELinux couldnt be enforced
+After=local-fs.target # It runs after sysinit.target & basic.target
+Before=systemd-user-sessions.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/seza
+
+
+[Install]
+WantedBy=multi-user.target
+RequiredBy=multi-user.target

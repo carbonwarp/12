@@ -1,0 +1,10 @@
+[Unit]
+Description="Carbonwarp features that meant to be applied locally on a booted system"
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/carbonwarp-feature
+
+[Install]
+WantedBy=multi-user.target

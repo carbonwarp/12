@@ -2,7 +2,7 @@
 *.iso
 *.iso-CHECKSUM
 dist
-
+build
 *key*
 *.asc*
 *.private
