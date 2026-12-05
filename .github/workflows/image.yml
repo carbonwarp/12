@@ -1,0 +1,119 @@
+name: Build and push image
+
+on:
+  push:
+    tags:
+      - '*-i-*'
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.meta.outputs.name }}
+      version: ${{ steps.meta.outputs.version }}
+      image: ${{ steps.meta.outputs.image }}
+      context: ${{ steps.meta.outputs.context }}
+    steps:
+      - name: Parse tag
+        id: meta
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"       # e.g. ci-i-1.1.0
+          name="${tag%%-i-*}"            # ci
+          version="${tag#*-i-}"          # 1.1.0
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+
+          if [ -z "$name" ] || [ -z "$version" ] || [ "$name" = "$tag" ]; then
+            echo "Tag '$tag' does not match <name>-i-<version>" >&2
+            exit 1
+          fi
+
+          {
+            echo "name=${name}"
+            echo "version=${version}"
+            echo "image=${REGISTRY}/${owner}/${name}"
+            echo "context=images/${name}"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CONTEXT: ${{ needs.prepare.outputs.context }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Containerfile exists
+        run: test -f "${CONTEXT}/Containerfile"
+
+      - name: Build (buildah)
+        run: |
+          set -euxo pipefail
+          buildah build \
+            --platform "linux/${{ matrix.arch }}" \
+            --tag "localhost/build:${{ matrix.arch }}" \
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --file "${CONTEXT}/Containerfile" \
+            "${CONTEXT}"
+
+      - name: Export as OCI archive
+        run: |
+          podman save --format oci-archive \
+            -o "image-${{ matrix.arch }}.tar" \
+            "localhost/build:${{ matrix.arch }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.arch }}
+          path: image-${{ matrix.arch }}.tar
+          retention-days: 1
+          compression-level: 0
+
+  push:
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ needs.prepare.outputs.image }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: image-*
+          merge-multiple: true
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | \
+            podman login "${REGISTRY}" \
+              --username "${{ github.actor }}" \
+              --password-stdin
+
+      - name: Create and push manifest list
+        run: |
+          set -euxo pipefail
+          podman manifest create multiarch
+          podman manifest add multiarch "oci-archive:image-amd64.tar"
+          podman manifest add multiarch "oci-archive:image-arm64.tar"
+
+          podman manifest push --all multiarch "docker://${IMAGE}:${VERSION}"
+          podman manifest push --all multiarch "docker://${IMAGE}:latest"
