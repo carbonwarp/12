@@ -54,6 +54,8 @@ RUN npm install -g \
       "astro@${ASTRO_VERSION}" \
     && npm cache clean --force
 
+RUN git config --system --add safe.directory '*'
+
 RUN node --version \
     && npm --version \
     && pnpm --version \
