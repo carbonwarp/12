@@ -104,8 +104,10 @@ jobs:
           pattern: image-*
           merge-multiple: true
 
-      - name: Install cosign and crane
+      - name: Install cosign
         uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: 'v2.4.1'   # pin v2
 
       - name: Install crane
         uses: imjasonh/setup-crane@v0.4
@@ -129,7 +131,7 @@ jobs:
             --digestfile digest.txt \
             multiarch "docker://${LOCAL}:${VERSION}"
 
-      - name: Sign in local registry
+      - name: Sign in local registry (with Rekor)
         env:
           COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
@@ -137,10 +139,10 @@ jobs:
           set -euxo pipefail
           DIGEST="$(cat digest.txt)"
           cosign sign --yes --key env://COSIGN_KEY \
-            --allow-insecure-registry --tlog-upload=false \
+            --allow-insecure-registry \
             "${LOCAL}@${DIGEST}"
           cosign verify --key cosign.pub \
-            --allow-insecure-registry --insecure-ignore-tlog=true \
+            --allow-insecure-registry \
             "${LOCAL}@${DIGEST}"
 
       - name: Log in to GHCR
@@ -165,10 +167,7 @@ jobs:
           set -euxo pipefail
           DIGEST="$(cat digest.txt)"
           test "$(crane digest "${IMAGE}:pending-${VERSION}")" = "${DIGEST}"
-          cosign verify --key cosign.pub \
-            --insecure-ignore-tlog=true "${IMAGE}@${DIGEST}"
+          cosign verify --key cosign.pub "${IMAGE}@${DIGEST}"
 
-          # tagging an existing digest is a cheap manifest PUT; the
-          # signature is already there, so these tags are never unsigned
           crane tag "${IMAGE}@${DIGEST}" "${VERSION}"
-          crane tag "${IMAGE}@${DIGEST}" latest
+          crane tag "${IMAGE}@${DIGEST}" latest          
