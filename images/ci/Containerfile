@@ -25,8 +25,7 @@ RUN printf '%s\n' \
   > /etc/os-release
 
 RUN dnf install -y --setopt=install_weak_deps=False \
-      nodejs24-bin \
-      nodejs24-npm-bin \
+      nodejs24-bin nodejs24-npm-bin \
       git \
       neovim python3-neovim ripgrep fd-find \
       tar gzip gcc \
@@ -34,6 +33,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
       findutils \
       curl \
       ca-certificates \
+      just \
     && dnf clean all
 
 RUN set -eux; \
