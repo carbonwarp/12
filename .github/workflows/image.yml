@@ -1,4 +1,4 @@
-name: Build OS Image
+name: Image
 on:
   push:
     tags:
@@ -93,26 +93,82 @@ jobs:
     env:
       IMAGE: ${{ needs.prepare.outputs.image }}
       VERSION: ${{ needs.prepare.outputs.version }}
+      LOCAL: localhost:5000/image
     steps:
+      - name: Checkout (for cosign.pub)
+        uses: actions/checkout@v4
+
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           pattern: image-*
           merge-multiple: true
 
-      - name: Log in to GHCR
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | \
-            podman login "${REGISTRY}" \
-              --username "${{ github.actor }}" \
-              --password-stdin
+      - name: Install cosign and crane
+        uses: sigstore/cosign-installer@v3
 
-      - name: Create and push manifest list
+      - name: Install crane
+        uses: imjasonh/setup-crane@v0.4
+
+      - name: Start local registry
+        run: |
+          set -euxo pipefail
+          podman run -d --name registry -p 5000:5000 docker.io/library/registry:2
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:5000/v2/ && break
+            sleep 1
+          done
+
+      - name: Create manifest list and push to local registry
         run: |
           set -euxo pipefail
           podman manifest create multiarch
           podman manifest add multiarch "oci-archive:image-amd64.tar"
           podman manifest add multiarch "oci-archive:image-arm64.tar"
+          podman manifest push --all --tls-verify=false \
+            --digestfile digest.txt \
+            multiarch "docker://${LOCAL}:${VERSION}"
 
-          podman manifest push --all multiarch "docker://${IMAGE}:${VERSION}"
-          podman manifest push --all multiarch "docker://${IMAGE}:latest"
+      - name: Sign in local registry
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euxo pipefail
+          DIGEST="$(cat digest.txt)"
+          cosign sign --yes --key env://COSIGN_KEY \
+            --allow-insecure-registry --tlog-upload=false \
+            "${LOCAL}@${DIGEST}"
+          cosign verify --key cosign.pub \
+            --allow-insecure-registry --insecure-ignore-tlog=true \
+            "${LOCAL}@${DIGEST}"
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | \
+            cosign login "${REGISTRY}" \
+              --username "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | \
+            crane auth login "${REGISTRY}" \
+              --username "${{ github.actor }}" --password-stdin
+
+      - name: Copy image + signature to GHCR (staging tag only)
+        run: |
+          set -euxo pipefail
+          DIGEST="$(cat digest.txt)"
+          # copies the image and its .sig, preserving the digest
+          cosign copy --allow-insecure-registry \
+            "${LOCAL}@${DIGEST}" "${IMAGE}:pending-${VERSION}"
+
+      - name: Verify on GHCR, then publish real tags
+        run: |
+          set -euxo pipefail
+          DIGEST="$(cat digest.txt)"
+          test "$(crane digest "${IMAGE}:pending-${VERSION}")" = "${DIGEST}"
+          cosign verify --key cosign.pub \
+            --insecure-ignore-tlog=true "${IMAGE}@${DIGEST}"
+
+          # tagging an existing digest is a cheap manifest PUT; the
+          # signature is already there, so these tags are never unsigned
+          crane tag "${IMAGE}@${DIGEST}" "${VERSION}"
+          crane tag "${IMAGE}@${DIGEST}" latest
