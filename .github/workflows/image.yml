@@ -92,8 +92,9 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       IMAGE: ${{ needs.prepare.outputs.image }}
+      NAME: ${{ needs.prepare.outputs.name }}
       VERSION: ${{ needs.prepare.outputs.version }}
-      LOCAL: localhost:5000/image
+      LOCAL: localhost:5000/image   # staging only, never signed
     steps:
       - name: Checkout (for cosign.pub)
         uses: actions/checkout@v4
@@ -131,20 +132,6 @@ jobs:
             --digestfile digest.txt \
             multiarch "docker://${LOCAL}:${VERSION}"
 
-      - name: Sign in local registry (with Rekor)
-        env:
-          COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
-          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
-        run: |
-          set -euxo pipefail
-          DIGEST="$(cat digest.txt)"
-          cosign sign --yes --key env://COSIGN_KEY \
-            --allow-insecure-registry \
-            "${LOCAL}@${DIGEST}"
-          cosign verify --key cosign.pub \
-            --allow-insecure-registry \
-            "${LOCAL}@${DIGEST}"
-
       - name: Log in to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | \
@@ -154,20 +141,33 @@ jobs:
             crane auth login "${REGISTRY}" \
               --username "${{ github.actor }}" --password-stdin
 
-      - name: Copy image + signature to GHCR (staging tag only)
+      - name: Copy image to GHCR (staging tag only)
         run: |
           set -euxo pipefail
           DIGEST="$(cat digest.txt)"
-          # copies the image and its .sig, preserving the digest
-          cosign copy --allow-insecure-registry \
-            "${LOCAL}@${DIGEST}" "${IMAGE}:pending-${VERSION}"
+          crane copy "${LOCAL}@${DIGEST}" "${IMAGE}:pending-${VERSION}"
+          test "$(crane digest "${IMAGE}:pending-${VERSION}")" = "${DIGEST}"
+
+      - name: Sign on GHCR (with Rekor)
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euxo pipefail
+          DIGEST="$(cat digest.txt)"
+          cosign sign --yes --key env://COSIGN_KEY \
+            -a component="${NAME}" \
+            -a version="${VERSION}" \
+            "${IMAGE}@${DIGEST}"
 
       - name: Verify on GHCR, then publish real tags
         run: |
           set -euxo pipefail
           DIGEST="$(cat digest.txt)"
-          test "$(crane digest "${IMAGE}:pending-${VERSION}")" = "${DIGEST}"
-          cosign verify --key cosign.pub "${IMAGE}@${DIGEST}"
+          cosign verify --key cosign.pub \
+            -a component="${NAME}" \
+            -a version="${VERSION}" \
+            "${IMAGE}@${DIGEST}"
 
           crane tag "${IMAGE}@${DIGEST}" "${VERSION}"
-          crane tag "${IMAGE}@${DIGEST}" latest          
+          crane tag "${IMAGE}@${DIGEST}" latest
