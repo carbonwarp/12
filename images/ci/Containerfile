@@ -33,7 +33,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
       findutils \
       curl \
       ca-certificates \
-      just cosign gh \
+      just gh \
     && dnf clean all
 
 RUN set -eux; \
