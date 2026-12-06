@@ -26,11 +26,12 @@ pull_bin:
             | tar -xz -C "$dir" --strip-components=1
         chmod +x "$dir/Filee"
     }
-
+   
     fetch x86_64 x64
-    fetch arm64  arm64
+    fetch aarch64  arm64
+    rm dist/*
 
-# Build the RPM with nfpm (arch: x86_64 or arm64)
+# Build the RPM with nfpm (arch: x86_64 or aarch64)
 package arch="x86_64": pull_bin
     test -f {{workdir}}/filee.py
     mkdir -p {{dist}}
@@ -42,4 +43,4 @@ package arch="x86_64": pull_bin
             nfpm package -p "$fmt" --target {{dist}}/filinux-{{arch}}.$fmt; \
     done
     
-package_all: (package "x86_64") (package "arm64")
+package_all: (package "x86_64") (package "aarch64")
