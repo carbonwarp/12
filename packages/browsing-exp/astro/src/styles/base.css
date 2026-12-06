@@ -10,15 +10,17 @@
   --breakpoint-dock: 1280px;
 
   /* brand + text scale */
-  --color-accent: #d97757;
-  --color-accent-soft: #e49a7d;
+  --color-accent: #a8111a;        /* blood red, matched to the logo (#aa0000) but a touch deeper */
+  --color-accent-deep: #7f0c13;   /* dark end of accent gradients */
+  --color-accent-soft: #e5666f;   /* accent used as text/links on dark surfaces */
+  --color-on-accent: #fdecec;     /* text on accent-filled buttons */
   --color-ink: #eeeae2;
   --color-ink-soft: #e3ded4;
   --color-ink-dim: #c2bdb3;
   --color-muted: #aaa69d;
   --color-faint: #969188;
   --color-faintest: #7f7b73;
-  --color-blush: #f1d5c9;
+  --color-blush: #f3d3d4;
   --color-done: #7fc589;
   --color-tile: #efeae0;
   --color-tile-ink: #292522;
@@ -49,7 +51,7 @@
   }
 }
 
-/* Surfaces follow the chosen background. settings.js / Base.astro set --bg-base on <html>,
+/* Surfaces follow the chosen background. the background feature in app.js / Base.astro set --bg-base on <html>,
    and every surface below is mixed from it, so the sidebar, cards and panels re-tint together. */
 @theme inline {
   --color-surface: color-mix(in srgb, var(--bg-base) 95%, white);

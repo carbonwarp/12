@@ -13,12 +13,12 @@ import Settings from '../components/Settings.astro';
       <Notes />
       <Hero />
       <Feed />
-      <div class="mt-[30px] text-center text-[11px] text-faintest">Your searches go directly to the selected provider.</div>
     </main>
   </div>
   <Settings />
 </Base>
 
 <script>
-  import '../scripts/main.js';
+  import { start } from '../scripts/app.js';
+  start();
 </script>

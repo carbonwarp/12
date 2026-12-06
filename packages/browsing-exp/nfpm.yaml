@@ -1,9 +1,8 @@
 # yaml-language-server: $schema=https://nfpm.goreleaser.com/schema.json
-
 name: browsing-exp
 arch: all
 platform: linux
-version: 1.0.0
+version: 2.0.0
 release: 1
 
 maintainer: Carbonwarp <support@carbonwarp.com>
@@ -13,19 +12,22 @@ license: GPL-v3
 description: Enhancing browser experience.
 
 contents:
-  - src: browsing-exp/upstream_bin/
-    dst: /usr/share/carbonwarp-surf/
+  - src: dist/browsing-exp.crx
+    dst: /usr/share/carbonwarp-surf/browsing-exp.crx
     type: tree
+    
+  - src: dist/update.xml
+    dst: /usr/share/carbonwarp-surf/update.xml
 
-  - src: browsing-exp/carbonwarp.json
+  - src: src/carbonwarp.json
     dst: /etc/brave/policies/managed/carbonwarp.json
     
-  - src: browsing-exp/Local State
+  - src: src/Local State
     dst: /etc/skel/.config/BraveSoftware/Brave-Origin/Local State
 
 rpm:
   buildhost: milkyway
   signature:
-    key_file: private.asc
+    key_file: ../../private.asc
 
 

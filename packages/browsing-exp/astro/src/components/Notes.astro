@@ -1,5 +1,5 @@
 ---
-import { CHECKBOX } from '../scripts/ui.js';
+import { CHECKBOX } from '../scripts/app.js';
 
 const linkBtn = 'flex-none border-0 bg-transparent p-0.5 text-[10px] text-accent-soft';
 const paneLabel = 'pl-0.5 text-[10px] font-bold tracking-[1.3px] text-faint uppercase';
@@ -9,7 +9,7 @@ const field = 'rounded-[10px] border border-line bg-white/5 text-[13px] outline-
   <div class="text-xs text-faint" id="clock"></div>
   <!-- wide screens: notes dock to the right edge, reserve their own space and stay open while you search -->
   <div class="dock:fixed dock:inset-y-0 dock:right-0 dock:z-3 dock:w-0" id="notes">
-    <button class="rounded-full border border-white/13 bg-white/5 px-[13px] py-1.5 text-xs text-ink-soft hover:border-accent/38 hover:bg-white/9 aria-expanded:border-accent/38 aria-expanded:bg-white/9 dock:absolute dock:top-0 dock:right-0 dock:bottom-0 dock:w-[22px] dock:rounded-none dock:border-0 dock:border-l dock:border-white/8 dock:bg-transparent dock:p-0 dock:text-[11px] dock:tracking-[2.5px] dock:text-faintest dock:[writing-mode:vertical-rl] dock:hover:bg-accent/8 dock:hover:text-accent-soft dock:aria-expanded:border-l-accent/25 dock:aria-expanded:bg-transparent dock:aria-expanded:text-[#c9a392]" id="notesToggle" type="button" aria-expanded="false" aria-controls="notesPanel">✎ Notes</button>
+    <button class="rounded-full border border-white/13 bg-white/5 px-[13px] py-1.5 text-xs text-ink-soft hover:border-accent/38 hover:bg-white/9 aria-expanded:border-accent/38 aria-expanded:bg-white/9 dock:absolute dock:top-0 dock:right-0 dock:bottom-0 dock:w-[22px] dock:rounded-none dock:border-0 dock:border-l dock:border-white/8 dock:bg-transparent dock:p-0 dock:text-[11px] dock:tracking-[2.5px] dock:text-faintest dock:[writing-mode:vertical-rl] dock:hover:bg-accent/8 dock:hover:text-accent-soft dock:aria-expanded:border-l-accent/25 dock:aria-expanded:bg-transparent dock:aria-expanded:text-[#d9a1a4]" id="notesToggle" type="button" aria-expanded="false" aria-controls="notesPanel">✎ Notes</button>
     <div class="absolute top-[calc(100%_+_8px)] right-0 flex h-[min(var(--nh,75vh),calc(100vh_-_120px))] min-h-[300px] w-[min(var(--nw,340px),calc(100vw_-_290px))] min-w-[220px] flex-col gap-2 rounded-[14px] border border-line bg-panel p-2.5 shadow-[0_24px_60px_#0007] dock:top-6 dock:right-[30px] dock:h-[min(var(--nh,calc(100vh_-_48px)),calc(100vh_-_48px))] dock:w-[min(var(--nw,340px),calc(100vw_-_796px))] max-compact:h-[min(75vh,560px)] max-compact:w-[min(330px,calc(100vw_-_104px))] max-compact:min-w-0" id="notesPanel" hidden>
       <!-- two equal halves: notes on top, to-do below -->
       <div class="flex h-1/2 min-h-0 flex-1 flex-col gap-2" id="paneNotes">
@@ -32,10 +32,10 @@ const field = 'rounded-[10px] border border-line bg-white/5 text-[13px] outline-
         <form class="flex flex-col gap-[7px] border-t border-line pt-[9px]" id="todoForm">
           <div class="flex gap-[7px]">
             <input class="h-[34px] min-w-0 flex-1 rounded-[9px] border border-line bg-white/5 px-2.5 text-[13px] outline-0 focus:border-accent" id="todoInput" type="text" maxlength="200" placeholder="Add a to-do…" autocomplete="off" aria-label="New to-do">
-            <button class="rounded-[9px] border-0 bg-accent px-[13px] text-xs font-[750] text-tile-ink" type="submit">Add</button>
+            <button class="rounded-[9px] border-0 bg-accent px-[13px] text-xs font-[750] text-on-accent" type="submit">Add</button>
           </div>
           <div class="flex items-center justify-between gap-2 pl-0.5">
-            <label class="flex min-w-0 cursor-pointer items-center gap-[7px] text-[11px] text-ink-dim"><input class={`${CHECKBOX} checked:border-accent checked:bg-accent checked:after:text-tile-ink`} type="checkbox" id="todoSticky"> 📌 Sticky <span class="truncate text-faintest">(pinned on top, kept when clearing done)</span></label>
+            <label class="flex min-w-0 cursor-pointer items-center gap-[7px] text-[11px] text-ink-dim"><input class={`${CHECKBOX} checked:border-accent checked:bg-accent checked:after:text-on-accent`} type="checkbox" id="todoSticky"> 📌 Sticky <span class="truncate text-faintest">(pinned on top, kept when clearing done)</span></label>
             <button class={linkBtn} id="todoClear" type="button">Clear done</button>
           </div>
         </form>
