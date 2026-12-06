@@ -29,7 +29,7 @@ pull_bin:
    
     fetch x86_64 x64
     fetch aarch64  arm64
-    rm dist/*
+    rm -f dist/*
 
 # Build the RPM with nfpm (arch: x86_64 or aarch64)
 package arch="x86_64": pull_bin
