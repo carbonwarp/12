@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Luna
+Name[ar]=لونا
+Name[de]=luna
+Name[es]=luna
+Name[fa]=لونا
+Name[fr]=luna
+Name[hi]=लूना
+Name[it]=luna
+Name[ja]=ルナ
+Name[ko]=루나
+Name[pt]=luna
+Name[ru]=луна
+Name[zh_CN]=露娜
+Name[zh_TW]=露娜
+Comment=Carbonwarp Luna
+Exec=carbonwarp-luna
+Icon=com.carbonwarp.luna
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.carbonwarp.luna
+Categories=System;PackageManager;GTK;
+Keywords=ai;llm;duck;chat;chatgpt;si;agi;
