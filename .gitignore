@@ -128,6 +128,91 @@ pip-wheel-metadata/
 .ipynb_checkpoints/
 
 # ──────────────────────────────────────────────
+# C
+# ──────────────────────────────────────────────
+# Objects & libraries
+*.o
+*.obj
+*.ko
+*.elf
+*.lo
+*.slo
+*.a
+*.la
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Dependency & debug output
+*.d
+*.gch
+*.pch
+*.su
+*.idb
+*.pdb
+*.dSYM/
+*.map
+*.i
+*.s.tmp
+
+# Build system output
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+.ninja_deps
+.ninja_log
+build.ninja
+Makefile.in
+*.mk.bak
+
+# Autotools
+autom4te.cache/
+config.log
+config.status
+configure~
+libtool
+.deps/
+.libs/
+stamp-h1
+aclocal.m4
+
+# Meson
+meson-logs/
+meson-private/
+
+# Debug / profiling / coverage
+core
+core.*
+vgcore.*
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+callgrind.out.*
+perf.data*
+
+# Tooling caches
+.clangd/
+.ccls-cache/
+tags
+TAGS
+cscope.*
+GPATH
+GRTAGS
+GTAGS
+
+# ──────────────────────────────────────────────
 # Node / Astro
 # ──────────────────────────────────────────────
 node_modules/
