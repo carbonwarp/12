@@ -3,7 +3,7 @@
 name: software
 arch: all
 platform: linux
-version: 2.0.0
+version: 2.0.1
 release: 1
 
 maintainer: Carbonwarp <support@carbonwarp.com>
@@ -47,7 +47,7 @@ contents:
       mode: 0644
 
   - src: data/software.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/carbonwarp-software.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/com.carbonwarp.software.svg
     file_info:
       mode: 0644
  

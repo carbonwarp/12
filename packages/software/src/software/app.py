@@ -18,7 +18,7 @@ from .runner import Runner, capture
 from .storefront import Promo
 
 APP_ID = "com.carbonwarp.software"
-VERSION = "Get your favorite apps effortlessly."
+VERSION = "Get your favorite apps."
 PAGE = 36             # tiles rendered per batch
 MAX_COLS = 3          # at most three tiles per row
 MIN_TILE = 240        # lower bound for a tile; the real minimum is measured at runtime
@@ -1287,8 +1287,8 @@ class SystemPage(Gtk.ScrolledWindow):
         box.append(about_group)
 
         group = Adw.PreferencesGroup(title="System updates",
-                                     description="Manage the current rpm-ostree deployment "
-                                                 "and available system updates.")
+                                     description="Manage the system updates "
+                                                 "system updates update system and system packages. Make sure to update to keep your system secure")
         self.row_state = Adw.ActionRow(title="This update", use_markup=False)
         self.spinner = Gtk.Spinner(valign=Gtk.Align.CENTER)
         self.btn_check = Gtk.Button(label="Check for Updates", valign=Gtk.Align.CENTER,
@@ -2324,7 +2324,7 @@ class StoreWindow(Adw.ApplicationWindow):
     def _show_about(self, *_):
         kwargs = dict(
             application_name="Software",
-            application_icon="cw-software",
+            application_icon=APP_ID,
             developer_name="Carbonwarp",
             version=VERSION,
             # copyright="© 2026 Carbonwarp",
