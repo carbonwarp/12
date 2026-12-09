@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://nfpm.goreleaser.com/schema.json
 
-name: cw-software
+name: software
 arch: all
 platform: linux
 version: 110.0.1
@@ -9,7 +9,7 @@ release: 1
 maintainer: Carbonwarp <support@carbonwarp.com>
 vendor: Carbonwarp
 homepage: https://github.com/carbonwarp/cw-software
-license: MIT
+license: GPL-v3
 description: Software store for Carbonwarp.
 
 depends:
@@ -28,27 +28,32 @@ depends:
   - bzip2
   
 contents:
-  - src: src/cw_software
-    dst: /usr/lib/cw_software
+  - src: src/software
+    dst: /usr/share/carbonwarp/software
     type: tree
 
-  - src: src/bin/
-    dst: /usr/bin/
-    type: tree
+  - src: data/software
+    dst: /usr/bin/carbonwarp-software
 
-  - src: src/data/com.carbonwarp.software.desktop
+  - src: data/software
+    dst: /usr/bin/cw-software
+
+  - src: data/software
+    dst: /usr/bin/software
+
+  - src: data/com.carbonwarp.software.desktop
     dst: /usr/share/applications/com.carbonwarp.software.desktop
     file_info:
       mode: 0644
 
-  - src: src/data/software.svg
-    dst: /usr/share/icons/hicolor/scalable/apps/cw-software.svg
+  - src: data/software.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/carbonwarp-software.svg
     file_info:
       mode: 0644
  
 scripts:
-  preinstall: src/scripts/preinst.sh
-  postinstall: src/scripts/postinst.sh
+  preinstall: packaging/preinst.sh
+  postinstall: packaging/postinst.sh
 
 rpm:
   buildhost: milkyway

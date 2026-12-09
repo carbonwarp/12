@@ -18,7 +18,7 @@ from .runner import Runner, capture
 from .storefront import Promo
 
 APP_ID = "com.carbonwarp.software"
-VERSION = "100.0.0"
+VERSION = "Get your favorite apps effortlessly."
 PAGE = 36             # tiles rendered per batch
 MAX_COLS = 3          # at most three tiles per row
 MIN_TILE = 240        # lower bound for a tile; the real minimum is measured at runtime
@@ -2327,9 +2327,9 @@ class StoreWindow(Adw.ApplicationWindow):
             application_icon="cw-software",
             developer_name="Carbonwarp",
             version=VERSION,
-            copyright="© 2026 Carbonwarp",
+            # copyright="© 2026 Carbonwarp",
             comments=(
-                "Software store for RPM-based atomic operating systems, "
+                "Software store for Carbonwarp, "
                 "providing easy access to RPM packages, Flathub applications, "
                 "and system updates.\n\n"
                 "For more information, visit <a href=\"https://carbonwarp.com\">carbonwarp.com</a>."

@@ -1,4 +1,0 @@
-default:
-  rm -rf dist
-  mkdir dist
-  nfpm package  --packager rpm   --target dist/cw-software.rpm

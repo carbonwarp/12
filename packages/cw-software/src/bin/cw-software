@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-PYTHONPATH=/usr/lib exec python -m cw_software "$@"
-

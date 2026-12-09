@@ -2,8 +2,8 @@
 Type=Application
 Name=Software
 Comment=Software Store for Carbonwarp
-Exec=cw-software
-Icon=cw-software
+Exec=/usr/bin/carbonwarp-software
+Icon=carbonwarp-software
 Terminal=false
 StartupNotify=true
 StartupWMClass=com.carbonwarp.software
@@ -13,14 +13,14 @@ Actions=Installed;UpdateAll;SystemUpdate;
 
 [Desktop Action Installed]
 Name=Installed apps
-Exec=cw-software installed
+Exec=carbonwarp-software installed
 
 [Desktop Action UpdateAll]
 Name=Update everything
-Exec=cw-software update all
+Exec=carbonwarp-software update all
 
 [Desktop Action SystemUpdate]
 Name=Update system
-Exec=cw-software system update
+Exec=carbonwarp-software system update
 
 
