@@ -1,25 +1,165 @@
-
-*.iso
-*.iso-CHECKSUM
-dist
-build
-*key*
-*.asc*
+# ──────────────────────────────────────────────
+# Secrets & signing keys
+# ──────────────────────────────────────────────
+cosign.key
+cosign.password
+private.asc
 *.private
 *.pem
+*.key
+*.p12
+*.pfx
+*.gpg
+*.asc
+*.jks
+.env
+.env.*
+*.secret
+*.secrets
+secrets/
+.secrets/
+id_rsa*
+id_ed25519*
+.gnupg/
+.age/
+*.age
+
+# Public keys we DO want tracked
+!cosign.pub
+!public.asc
+!*.pub
+!.env.example
+
+# ──────────────────────────────────────────────
+# Build & distribution output
+# ──────────────────────────────────────────────
+dist/
+build/
+out/
+output/
+target/
+_build/
+*.log
 
 AAA-PKG
-
 upstream_bin
 pre_dist
 
-# Safet Net
+# ──────────────────────────────────────────────
+# OS / image building
+# ──────────────────────────────────────────────
+*.iso
+*.iso-CHECKSUM
+*.img
+*.raw
+*.qcow2
+*.vmdk
+*.vdi
+*.vhd
+*.ova
+*.squashfs
+*.wic
+*.erofs
+*.efi
+*.initramfs
+*.initrd
+
+rootfs/
+chroot/
+sysroot/
+mnt/
+.mkosi*/
+mkosi.cache/
+mkosi.output/
+mkosi.builddir/
+rpmbuild/
+mock-results/
+ostree-repo/
+repo/
+cache/
+.cache/
+
+# Safety net: built packages & archives
 *.rpm
 *.deb
+*.apk
+*.tar
 *.tar.*
+*.tgz
+*.zip
+*.zst
+*.xz
 
-node_modules
-.astro
+# ──────────────────────────────────────────────
+# Containers
+# ──────────────────────────────────────────────
+*.oci
+*.sif
+*.tar.gz
+.buildah/
+.podman/
+.docker/
+docker-compose.override.yml
+compose.override.yml
+auth.json
 
-!cosign.pub
-!public.asc
+# ──────────────────────────────────────────────
+# Python
+# ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+pip-wheel-metadata/
+.ipynb_checkpoints/
+
+# ──────────────────────────────────────────────
+# Node / Astro
+# ──────────────────────────────────────────────
+node_modules/
+.astro/
+.npm/
+.pnpm-store/
+.yarn/cache/
+npm-debug.log*
+yarn-error.log*
+
+# ──────────────────────────────────────────────
+# Shell / local tooling
+# ──────────────────────────────────────────────
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+*.tmp
+.direnv/
+.envrc.local
+shellcheck-*.log
+
+# ──────────────────────────────────────────────
+# Editors & OS junk
+# ──────────────────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.code-workspace
+.DS_Store
+Thumbs.db
+.directory
