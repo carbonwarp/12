@@ -85,7 +85,7 @@ class Window(Adw.ApplicationWindow):
 
         empty = Adw.StatusPage(icon_name=APP_ICON, title=f"Ask {APP_NAME}",
                                description="Pick an assistant from the sidebar, or press "
-                                           "the Copilot key.")
+                                           "the AI key.")
         start = Gtk.Button(label="Start Chatting", halign=Gtk.Align.CENTER,
                            css_classes=["suggested-action", "pill"])
         start.connect("clicked", lambda *_: self.summon())

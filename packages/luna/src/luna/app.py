@@ -2,10 +2,13 @@
 import hashlib
 import json
 import os
+import re
+import time
+from urllib.parse import urljoin, urlparse
 
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, WebKit
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Soup
 
-from . import _gi  # noqa: F401
+from . import _gi  # noqa: F401  (in _gi.py also require Soup 3.0 and GdkPixbuf 2.0)
 from .cache import ConversationCache
 from .constants import (
     APP_FULL_NAME,
@@ -33,6 +36,16 @@ COLOR_SCHEMES = {"system": Adw.ColorScheme.DEFAULT,
                  "light": Adw.ColorScheme.FORCE_LIGHT,
                  "dark": Adw.ColorScheme.FORCE_DARK}
 
+# Icon pipeline: fetch -> rasterize -> one PNG per host.
+ICON_PX = 64                      # render size: 2x your largest displayed size (32px @2x)
+ICON_MAX_AGE_S = 14 * 24 * 3600   # refresh cached icons after two weeks
+ICON_MAX_BYTES = 2 * 1024 * 1024
+ICON_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 "
+           "(KHTML, like Gecko) Version/17.0 Safari/605.1.15")
+_LINK_RE = re.compile(r"<link\b[^>]*>", re.I)
+_ATTR_RE = re.compile(r'([\w:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))')
+
+
 # ---------------------------------------------------------------- application
 class App(Adw.Application):
     def __init__(self):
@@ -43,7 +56,6 @@ class App(Adw.Application):
         self.prefs = None
         self.cache = None
         self.onboarding = None
-        self.icons_seen = set()
         self.store = ProviderStore(os.path.join(CONFIG_DIR, "providers.json"))
         self.settings_store = Settings(os.path.join(CONFIG_DIR, "settings.json"))
         self.settings = self.settings_store.values
@@ -51,9 +63,11 @@ class App(Adw.Application):
         self.perms = PermissionStore(PERMS_PATH)
         if not os.path.exists(PERMS_PATH) and onboarding_done():
             self.perms.save()  # upgrader: pin today's behaviour (allow all) until they change it
-        self.prefetch_view = self.prefetch_timer = 0
-        self.prefetch_queue = []
-        self.prefetch_current = None
+        self.icon_session = None
+        self.icon_queue = []
+        self.icon_current = None
+        self.icon_busy = False
+        self.icon_failed = set()   # hosts that failed this run: don't retry in a loop
         self.prefetch_started = False
 
     # ---- facade over the stores (used by the UI) ----
@@ -168,55 +182,6 @@ class App(Adw.Application):
         win.restore_session()
         return win
 
-    # ---- background favicon fetch (once per app, runs after the window is up) ----
-    def start_icon_prefetch(self):
-        queued = {p["id"] for p in self.prefetch_queue}
-        queued.add(getattr(self, "prefetch_current", None))
-        self.prefetch_queue += [
-            p for p in self.providers
-            if p["id"] not in queued
-            and not os.path.isfile(self.icon_path(p))
-            and not os.path.isfile(self.preset_icon_path(p))
-        ]
-        if not self.prefetch_view and Gio.NetworkMonitor.get_default().get_network_available():
-            self.prefetch_next()
-        return False
-
-    def prefetch_next(self):
-        if self.prefetch_view or not self.prefetch_queue:
-            return False
-        p = self.prefetch_queue.pop(0)
-        self.prefetch_current = p["id"]          # <- new
-        view = WebKit.WebView(network_session=self.net.session)  # hidden, shares sign-ins
-        self.apply_view_settings(view)
-        self.prefetch_view = view
-
-        def on_favicon(v, _p):
-            tex = v.props.favicon
-            if tex is not None:
-                try:
-                    self.cache_icon(p, v.get_uri() or "", tex)
-                except Exception:
-                    pass
-                if os.path.isfile(self.icon_path(p)):
-                    self.finish_prefetch()
-        view.connect("notify::favicon", on_favicon)
-        self.prefetch_timer = GLib.timeout_add_seconds(ICON_PREFETCH_TIMEOUT_S,
-                                                       self.finish_prefetch)
-        view.load_uri(p["url"])
-        return False
-
-    def finish_prefetch(self):
-        if self.prefetch_timer:
-            GLib.source_remove(self.prefetch_timer)
-        self.prefetch_timer = 0
-        if self.prefetch_view:
-            self.prefetch_view.stop_loading()
-            self.prefetch_view = None
-        self.prefetch_current = None             # <- new
-        GLib.idle_add(self.prefetch_next)
-        return False
-
     def windows(self):
         return [w for w in self.get_windows() if isinstance(w, Window)]
 
@@ -227,11 +192,11 @@ class App(Adw.Application):
         if self.prefs:
             self.prefs.refresh()
 
-    # ---- icons: preset SVG by id -> cached favicon -> (caller shows initials) ----
+    # ---- icons: preset SVG by id -> cached PNG (fetched + rasterized) -> initials ----
     def preset_icon_path(self, p):
         return os.path.join(PRESET_ICON_DIR, p["id"] + ".svg")
 
-    def icon_path(self, p):  # cached favicon
+    def icon_path(self, p):  # cached, rasterized icon (one per host)
         h = hashlib.sha1(host_of(p["url"]).encode()).hexdigest()[:16]
         return os.path.join(DATA_DIR, "icons", h + ".png")
 
@@ -244,20 +209,152 @@ class App(Adw.Application):
                     continue  # unreadable/invalid image: try the next source
         return None
 
-    def cache_icon(self, p, page_uri, tex):
-        if not same_site(p["url"], page_uri):
-            return  # ignore icons from sign-in / third-party pages
-        ph = host_of(p["url"])
-        if ph in self.icons_seen:
+    def icon_stale(self, p):
+        if os.path.isfile(self.preset_icon_path(p)):
+            return False
+        try:
+            return time.time() - os.path.getmtime(self.icon_path(p)) > ICON_MAX_AGE_S
+        except OSError:
+            return True  # missing
+
+    def start_icon_prefetch(self):
+        """Queue every provider whose icon is missing or old, then start fetching."""
+        if self.icon_session is None:
+            self.icon_session = Soup.Session(user_agent=ICON_UA,
+                                             timeout=ICON_PREFETCH_TIMEOUT_S)
+        seen = {host_of(q["url"]) for q in self.icon_queue} | self.icon_failed
+        if self.icon_current:
+            seen.add(self.icon_current)
+        for p in self.providers:
+            h = host_of(p["url"])
+            if h not in seen and self.icon_stale(p):
+                seen.add(h)
+                self.icon_queue.append(p)
+        if Gio.NetworkMonitor.get_default().get_network_available():
+            self.icon_next()
+        return False
+
+    def icon_next(self):
+        if self.icon_busy or not self.icon_queue:
             return
+        p = self.icon_queue.pop(0)
+        self.icon_busy = True
+        self.icon_current = host_of(p["url"])
+        self.icon_get(p["url"], lambda msg, data: self.icon_on_page(p, msg, data))
+
+    def icon_done(self):
+        self.icon_busy = False
+        self.icon_current = None
+        GLib.idle_add(self.icon_next)
+
+    def icon_get(self, url, cb):
+        """GET url with libsoup; cb(message, bytes_or_None)."""
+        try:
+            msg = Soup.Message.new("GET", url)
+        except (TypeError, GLib.Error):
+            msg = None
+        if msg is None:
+            cb(None, None)
+            return
+
+        def done(sess, res):
+            try:
+                data = bytes(sess.send_and_read_finish(res).get_data())
+            except GLib.Error:
+                cb(msg, None)
+                return
+            ok = msg.get_status() == Soup.Status.OK and 0 < len(data) <= ICON_MAX_BYTES
+            cb(msg, data if ok else None)
+
+        self.icon_session.send_and_read_async(msg, GLib.PRIORITY_LOW, None, done)
+
+    @staticmethod
+    def icon_candidates(base, html):
+        """<link rel=icon / apple-touch-icon> URLs, SVG first, then largest declared size."""
+        scored = []
+        for tag in _LINK_RE.findall(html):
+            a = {m[0].lower(): (m[1] or m[2] or m[3]) for m in _ATTR_RE.findall(tag)}
+            rel = a.get("rel", "").lower().split()
+            href = a.get("href")
+            if not href or not any(r == "icon" or r.startswith("apple-touch-icon") for r in rel):
+                continue
+            url = urljoin(base, href)
+            if urlparse(url).scheme not in ("http", "https"):
+                continue
+            sizes = [int(n) for n in re.findall(r"(\d+)x\d+", a.get("sizes", ""))]
+            is_svg = (a.get("type", "") == "image/svg+xml"
+                      or urlparse(url).path.lower().endswith(".svg")
+                      or a.get("sizes", "").lower() == "any")
+            scored.append((100000 if is_svg else max(sizes, default=0), url))
+        scored.sort(key=lambda t: -t[0])
+        return [u for _, u in scored]
+
+    def icon_on_page(self, p, msg, data):
+        base, cands = p["url"], []
+        if data and msg is not None:
+            final = msg.get_uri().to_string()
+            if same_site(p["url"], final):          # ignore redirects to a sign-in host
+                base = final
+                cands = self.icon_candidates(base, data[:300_000].decode("utf-8", "replace"))
+        u = urlparse(base)
+        cands.append(f"{u.scheme}://{u.netloc}/favicon.ico")
+        self.icon_try(p, list(dict.fromkeys(cands))[:5])
+
+    def icon_try(self, p, cands):
+        if not cands:
+            self.icon_failed.add(host_of(p["url"]))
+            self.icon_done()
+            return
+
+        def got(_msg, data):
+            pix = self.rasterize_icon(data) if data else None
+            if pix is None:
+                self.icon_try(p, cands[1:])
+                return
+            try:
+                self.store_icon(p, pix)
+            except (OSError, GLib.Error):
+                self.icon_failed.add(host_of(p["url"]))
+            self.icon_done()
+
+        self.icon_get(cands[0], got)
+
+    @staticmethod
+    def rasterize_icon(data):
+        """Decode PNG/ICO/SVG/WebP and return a pixbuf no larger than ICON_PX."""
+        try:
+            stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(data))
+            if b"<svg" in data[:4096].lower():
+                # vector: render directly at the target size so it stays crisp
+                return GdkPixbuf.Pixbuf.new_from_stream_at_scale(
+                    stream, ICON_PX, ICON_PX, True, None)
+            pix = GdkPixbuf.Pixbuf.new_from_stream(stream, None)
+        except GLib.Error:
+            return None
+        w, h = pix.get_width(), pix.get_height()
+        if max(w, h) > ICON_PX:
+            k = ICON_PX / max(w, h)
+            pix = pix.scale_simple(max(1, round(w * k)), max(1, round(h * k)),
+                                   GdkPixbuf.InterpType.HYPER)
+        return pix
+
+    def store_icon(self, p, pix):
         path = self.icon_path(p)
-        existed = os.path.exists(path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        tex.save_to_png(path)
-        self.icons_seen.add(ph)                  # <- moved here, only after a successful save
-        if not existed and not os.path.isfile(self.preset_icon_path(p)):
+        tmp = path + ".tmp"
+        pix.savev(tmp, "png", [], [])
+        os.replace(tmp, path)                       # atomic: never a half-written PNG
+        if not os.path.isfile(self.preset_icon_path(p)):
             for w in self.windows():
                 w.rebuild_sidebar()
+
+    def cache_icon(self, p, page_uri, tex):
+        """Fallback only: a live tab saw a favicon and nothing is cached yet."""
+        path = self.icon_path(p)
+        if os.path.isfile(path) or not same_site(p["url"], page_uri):
+            return  # keep the rasterized icon; ignore sign-in / third-party pages
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tex.save_to_png(path)
 
     # ---- lifecycle ----
     def do_handle_local_options(self, options):
@@ -343,11 +440,11 @@ class App(Adw.Application):
             comments=f"""{APP_FULL_NAME} \n
 A desktop web-frame for accessing (web) applications directly. It is primarily build for accessing AI / LLM chats.
             """, # eee
-            website="https://carbonwarp.com",                  
-            issue_url="https://github.com/carbonwarp/12/issues/new",       
-            # support_url="https://carbonwarp.example/support",     
+            website="https://carbonwarp.com",
+            issue_url="https://github.com/carbonwarp/12/issues/new",
+            # support_url="https://carbonwarp.example/support",
             copyright="© 2026 Carbonwarp, Community, and Contributors",
-            # license_type=Gtk.License.GPL_3_0,                     
+            # license_type=Gtk.License.GPL_3_0,
             # developers=["Carbonwarp https://carbonwarp.com"],
             # designers=[""],
             # artists=[""],
@@ -361,7 +458,7 @@ A desktop web-frame for accessing (web) applications directly. It is primarily b
                   <li>Support adding any apps</li>
                 </ul>
             """,                                                 # adds the "What's New" page
-            # debug_info="",        
+            # debug_info="",
             # debug_info_filename="luna-debug.txt",
         )
 
@@ -406,7 +503,7 @@ A desktop web-frame for accessing (web) applications directly. It is primarily b
             dialog.save(self.props.active_window, None, done)
             return True
         download.connect("decide-destination", decide)
-        
+
     def do_activate(self):
         win = self.props.active_window or self.main_window()
         win.present()
