@@ -4,7 +4,7 @@ import sys
 
 if os.path.isdir("/usr/share/carbonwarp"):
     sys.path.insert(0, "/usr/share/carbonwarp")
-elif os.path.isdir("/app/share/luna"):
+elif os.path.isdir("/app/share/carbonwarp/luna"):
     sys.path.insert(0, "/app/share/carbonwarp")
 
 
