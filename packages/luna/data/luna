@@ -1,7 +1,12 @@
 #!/usr/bin/python3
+import os
 import sys
 
-sys.path.insert(0, "/usr/share/carbonwarp")
+if os.path.isdir("/usr/share/carbonwarp"):
+    sys.path.insert(0, "/usr/share/carbonwarp")
+elif os.path.isdir("/app/share/luna"):
+    sys.path.insert(0, "/app/share/carbonwarp")
+
 
 from luna.__main__ import main
 

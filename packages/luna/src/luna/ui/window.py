@@ -1,5 +1,5 @@
 """Main window: sidebar, tabs, nav buttons, session state, add-app dialog."""
-from gi.repository import Adw, Gio, GLib, Gtk, WebKit
+from gi.repository import Adw, Gio, GLib, Gtk, Gdk, WebKit
 
 from .. import _gi  # noqa: F401
 from ..constants import APP_ICON, APP_NAME, SNAPSHOT_INTERVAL_S
@@ -7,6 +7,21 @@ from ..util import fmt_time, normalize_url, same_site
 from . import media_prompt
 from .offline_ctl import OfflineController
 
+css = Gtk.CssProvider()
+css.load_from_string("""
+    .navigation-sidebar row {
+        min-height: 48px;
+        padding: 0;
+    }
+
+    headerbar.sidebar-header {
+        min-height: 64px;
+        padding: 0;
+        box-shadow: none;
+    }
+""")
+Gtk.StyleContext.add_provider_for_display(
+    Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 # ---------------------------------------------------------------- window
 class Window(Adw.ApplicationWindow):
@@ -25,11 +40,26 @@ class Window(Adw.ApplicationWindow):
         self.listbox.connect("row-activated", lambda _l, r: self.open_or_focus(r.provider))
 
         add_btn = Gtk.Button(icon_name="list-add-symbolic", tooltip_text="Add App",
-                             action_name="app.add-app", css_classes=["flat"],
-                             margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
-        side = Adw.ToolbarView(width_request=64)
-        side.add_top_bar(Adw.HeaderBar(show_title=False, show_start_title_buttons=False,
-                                       show_end_title_buttons=False))
+                             action_name="app.add-app",
+                             margin_top=12, margin_bottom=6, margin_start=6, margin_end=6)
+        side = Adw.ToolbarView(width_request=28)
+        sidebar_header = Adw.HeaderBar(
+            show_title=True,
+            show_start_title_buttons=False,
+            show_end_title_buttons=False,
+            css_classes=["sidebar-header"],
+        )
+
+        icon_box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        icon_box.set_size_request(32, 32)
+        icon_box.append(Gtk.Image(icon_name=APP_ICON, pixel_size=32,
+                                  hexpand=True, vexpand=True,
+                                  halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER))
+        sidebar_header.set_title_widget(icon_box)
+
+        side.add_top_bar(sidebar_header)
+        side.add_top_bar(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+
         side.set_content(Gtk.ScrolledWindow(child=self.listbox, vexpand=True,
                                             hscrollbar_policy=Gtk.PolicyType.NEVER))
         side.add_bottom_bar(add_btn)
