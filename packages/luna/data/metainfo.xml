@@ -53,8 +53,26 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://.png</image>
+      <image>https://iso.carbonwarp.com/media/luna/1.png</image>
       <caption>Main window</caption>
+    </screenshot>
+  </screenshots>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://iso.carbonwarp.com/media/luna/2.png</image>
+      <caption>Sample Talk with Duck AI</caption>
+    </screenshot>
+  </screenshots>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://iso.carbonwarp.com/media/luna/3.png</image>
+      <caption>Any Websites as Apps support</caption>
+    </screenshot>
+  </screenshots>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://iso.carbonwarp.com/media/luna/4.png</image>
+      <caption>Dark Modw</caption>
     </screenshot>
   </screenshots>
 
