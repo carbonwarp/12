@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.carbonwarp.luna</id>
+
+  <name>Carbonwarp Luna</name>
+  <summary>AI/LLM as a native desktop</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0</project_license>  
+
+  <developer id="com.carbonwarp">
+    <name>Carbonwarp</name>
+  </developer>
+
+  <description>
+    <h1>Luna</h1>
+
+    <p>
+      Luna provides a unified way to access LLMs and can also run web pages as apps.
+      On Linux, the right Super key is often underused; Luna gives it a purpose as a
+      convenient shortcut for opening AI chatbots or other apps.
+    </p>
+
+    <h2>Security</h2>
+
+    <ul>
+      <li>
+        The surface is limited to WebKit2, so features such as <code>eval</code>,
+        <code>subprocess</code>, or <code>pickle</code> cannot be used to exploit it.
+      </li>
+      <li>
+        The offline view HTML-escapes everything it renders. Snapshots are read in
+        an isolated JavaScript world, and URLs that appear to be login pages are
+        skipped.
+      </li>
+      <li>Unless you opt in, each page runs in its own isolated instance.</li>
+      <li>The permission flow fails closed if its file is corrupt.</li>
+      <li>Screen sharing is always requested with the per-site setting set to <em>Block</em>.</li>
+    </ul>
+
+    <p>
+      This app is intended to fill gaps in the Carbonwarp ecosystem where Linux or
+      existing tools do not provide a suitable solution. Security is treated as a
+      core priority.
+    </p>
+
+  </description>
+
+  <launchable type="desktop-id">com.carbonwarp.luna.desktop</launchable>
+
+  <url type="homepage">https://carbonwarp.com/</url>
+  <url type="bugtracker">https://github.com/carbonwarp/12/issues/</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://.png</image>
+      <caption>Main window</caption>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-12">
+      <description>
+        <p>Initial release.</p>
+      </description>
+    </release>
+  </releases>
+</component>
