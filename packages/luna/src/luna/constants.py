@@ -43,8 +43,7 @@ DEFAULT_PROVIDERS = [
     {"id": "chatgpt", "name": "ChatGPT", "url": "https://chatgpt.com"},
     {"id": "gemini", "name": "Gemini", "url": "https://gemini.google.com"},
     {"id": "perplexity", "name": "Perplexity", "url": "https://www.perplexity.ai"},
-    {"id": "mistral", "name": "Mistral", "url": "https://chat.mistral.ai"},
-    {"id": "grok", "name": "Grok", "url": "https://grok.com"},
+    {"id": "carbonwarp", "name": "Carbonwarp", "url": "https://www.carbonwarp.com"},
 ]
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")  # also keeps ids path-safe
 
