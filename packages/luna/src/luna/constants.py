@@ -60,38 +60,26 @@ SUMMON_ACCELS = ["<Shift><Super>F23", "<Control><Alt>l"]
 # Add, reorder or reword slides here; the dialog builds itself from this list.
 ONBOARDING_SLIDES = [
     {
-        "icon": "weather-clear-night-symbolic",
-        "title": "Meet Luna",
+        "icon": "com.carbonwarp.luna",
+        "title": "Welcome to Luna",
+        "body": ( 
+           "Keep all your (AI) assistance at a single"
+           "\nCarbonwarp is not affiliated with any AI or LLM provider."
+        )
+    },
+    {
+        "icon": "sidebar-show-symbolic",
+        "title": "Everything in One Place",
         "body": (
-            "Luna brings the AI assistants and tools you already use into one native window"
+            "Switch between assistants from the sidebar and\nkeep your convos handy in one place. "
         ),
     },
     {
-        "icon": "",
-        "title": "All, together, yet in control",
-        "body": (
-            "Switch between assistants in the sidebar and keep conversations "
-            "Carbonwarp isn't affiliated with any AI/LLM providers.\n"
-
-       ),
-    },
-    {
         "kind": "permissions",
-        "icon": "",
-        "title": "Private and Secure yet Versatile by default",
+        "icon": "security-high-symbolic",
+        "title": "You are in control",
         "body": (
-            "Apps use separate profiles unless you opt in to sharing.\n "
-            "Permissions are asked first, not assumed. \n"
-            "You are in control of everything ! "
-       ),
-    },
-    {
-        "icon": "",
-        "title": "More than AI chat",
-        "body": (
-            "Bring web-based tools and services into Luna, too. Enjoy a "
-            "convenient and reliable desktop experience. "
-            "Let’s get started!"
+            "Private and Secure by design.\n Select how you want to give permission for apps."
         ),
     },
 ]
