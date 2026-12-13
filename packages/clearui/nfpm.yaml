@@ -16,7 +16,7 @@ depends:
   - dconf
   - gnome-shell-extension-dash-to-dock
   - papirus-icon-theme
-  - open-sans-font
+  - open-sans-fonts
   
 contents:
   - src: src/dconf/90-clearui
