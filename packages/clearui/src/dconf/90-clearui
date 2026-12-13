@@ -1,0 +1,198 @@
+# at: /etc/dconf/db/local.d/90-clearui
+# Then: dconf update
+# ie.  _dconf dump /org/gnome/shell/extensions/arcmenu/_
+# ie. _gnome-extensions info sticky-notes@johanan.in_
+
+[org/gnome/shell]
+enabled-extensions=['arcmenu@arcmenu.com', 'dash-to-dock@micxgx.gmail.com', 'transparent-top-bar@zhanghai.me', 'caffeine@patapon.info', 'tilingshell@ferrarodomenico.com', 'gtk4-ding@smedius.gitlab.com', 'sticky-notes@johanan.in']
+favorite-apps=['org.gnome.Nautilus.desktop', 'brave-origin.desktop', 'cw-software.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop', 'org.gnome.Snapshot.desktop', 'org.gnome.Settings.desktop']
+
+[org/gnome/desktop/interface]
+icon-theme='Papirus'
+font-name='Open Sans 11'
+document-font-name='Open Sans 11'
+monospace-font-name='Monospace 11'
+font-antialiasing='rgba'
+font-hinting='slight'
+
+[org/gnome/desktop/wm/preferences]
+titlebar-font='Open Sans Bold 11'
+
+
+[org/gnome/desktop/sound]
+allow-volume-above-100-percent=true
+
+[org/gnome/shell/extensions/caffeine]
+cli-toggle=false
+enable-fullscreen=false
+indicator-position-max=1
+toggle-shortcut=['']
+user-enabled=false
+
+[org/gnome/shell/extensions/sticky-notes]
+always-on-top=false
+fade-notes=true
+font-name='Open Sans'
+note-height=180
+use-system-font=false
+
+[org/gnome/shell/extensions/gtk4-ding]
+add-volumes-opposite=false
+dark-text-in-labels=false
+free-position-icons=false
+icon-size='standard'
+show-desktop-widgets=false
+show-home=true
+show-link-emblem=true
+show-network-volumes=false
+show-second-monitor=false
+show-trash=true
+show-volumes=true
+
+[org/gnome/shell/extensions/tilingshell]
+cycle-layouts-backward=['<Shift>']
+edge-tiling-mode='default'
+enable-blur-snap-assistant=false
+enable-smart-window-border-radius=true
+enable-window-border=false
+inner-gaps=uint32 4
+layouts-json='[{"id":"Layout 1","tiles":[{"x":0,"y":0,"width":0.22,"height":0.5,"groups":[1,2]},{"x":0,"y":0.5,"width":0.22,"height":0.5,"groups":[1,2]},{"x":0.22,"y":0,"width":0.56,"height":1,"groups":[2,3]},{"x":0.78,"y":0,"width":0.22,"height":0.5,"groups":[3,4]},{"x":0.78,"y":0.5,"width":0.22,"height":0.5,"groups":[3,4]}]},{"id":"Layout 2","tiles":[{"x":0,"y":0,"width":0.22,"height":1,"groups":[1]},{"x":0.22,"y":0,"width":0.56,"height":1,"groups":[1,2]},{"x":0.78,"y":0,"width":0.22,"height":1,"groups":[2]}]},{"id":"Layout 3","tiles":[{"x":0,"y":0,"width":0.33,"height":1,"groups":[1]},{"x":0.33,"y":0,"width":0.67,"height":1,"groups":[1]}]},{"id":"Layout 4","tiles":[{"x":0,"y":0,"width":0.67,"height":1,"groups":[1]},{"x":0.67,"y":0,"width":0.33,"height":1,"groups":[1]}]}]'
+outer-gaps=uint32 10
+overridden-settings="{\"org.gnome.mutter.keybindings\":{\"toggle-tiled-right\":\"['<Super>Right']\",\"toggle-tiled-left\":\"['<Super>Left']\"},\"org.gnome.desktop.wm.keybindings\":{\"maximize\":\"['<Super>Up']\",\"unmaximize\":\"['<Super>Down', '<Alt>F5']\"},\"org.gnome.mutter\":{\"edge-tiling\":\"true\"}}"
+selected-layouts=[['Layout 1'], ['Layout 1'], ['Layout 1'], ['Layout 1']]
+show-indicator=false
+window-use-custom-border-color=false
+
+[org/gnome/shell/extensions/dash-to-dock]
+activate-single-window=true
+always-center-icons=false
+animation-time=0.20000000000000001
+application-counter-overrides-notifications=true
+apply-custom-theme=false
+apply-glossy-effect=true
+autohide=true
+autohide-in-fullscreen=false
+background-color='#ffffff'
+background-opacity=0.0
+bolt-support=true
+click-action='cycle-windows'
+custom-background-color=false
+custom-theme-customize-running-dots=false
+custom-theme-running-dots-border-color='#ffffff'
+custom-theme-running-dots-border-width=0
+custom-theme-running-dots-color='#ffffff'
+custom-theme-shrink=true
+customize-alphas=false
+dance-urgent-applications=true
+dash-max-icon-size=32
+default-windows-preview-to-open=false
+disable-overview-on-startup=false
+dock-fixed=false
+dock-position='BOTTOM'
+extend-height=false
+force-straight-corner=false
+height-fraction=0.90000000000000002
+hide-delay=0.20000000000000001
+hide-tooltip=false
+hot-keys=true
+hotkeys-overlay=true
+hotkeys-show-dock=true
+icon-size-fixed=true
+intellihide=true
+intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+isolate-locations=true
+isolate-monitors=false
+isolate-workspaces=false
+manualhide=false
+max-alpha=0.80000000000000004
+middle-click-action='launch'
+min-alpha=0.20000000000000001
+minimize-shift=true
+multi-monitor=false
+preferred-monitor=-2
+pressure-threshold=100.0
+preview-size-scale=0.0
+require-pressure-to-show=true
+running-indicator-dominant-color=false
+running-indicator-style='DASHES'
+scroll-action='do-nothing'
+scroll-switch-workspace=true
+scroll-to-focused-application=true
+shift-click-action='minimize'
+shift-middle-click-action='launch'
+shortcut=['<Super>q']
+shortcut-text='<Super>q'
+shortcut-timeout=2.0
+show-apps-always-in-the-edge=true
+show-apps-at-top=false
+show-delay=0.25
+show-dock-urgent-notify=true
+show-favorites=true
+show-icons-emblems=true
+show-icons-notifications-counter=true
+show-mounts=false
+show-mounts-network=false
+show-mounts-only-mounted=true
+show-running=true
+show-show-apps-button=false
+show-trash=false
+show-windows-preview=true
+transparency-mode='FIXED'
+unity-backlit-items=false
+workspace-agnostic-urgent-windows=true
+
+[org/gnome/shell/extensions/arcmenu]
+activate-on-launch=false
+apps-show-extra-details=true
+apps-show-generic-names=true
+arcmenu-hotkey=['Super_L']
+arcmenu-hotkey-overlay-key-enabled=true
+dash-to-panel-standalone=true
+group-apps-alphabetically-grid-layouts=true
+hotkey-open-primary-monitor=false
+icon-size-apps=-1
+icon-size-buttons=-1
+icon-size-categories=-1
+icon-size-grid={'width': -1, 'height': -1, 'size': -1}
+icon-size-misc=-1
+icon-size-shortcuts=-1
+menu-arrow-rise=(false, 6)
+menu-background-color='rgb(94,92,100)'
+menu-border-color='rgba(18,51,84,0.2)'
+menu-button-appearance='Icon'
+menu-button-fg-color=(false, 'rgb(36,31,49)')
+menu-button-hover-fg-color=(false, 'rgb(242,242,242)')
+menu-button-icon='/usr/share/icons/hicolor/scalable/apps/carbonwarp-logo-icon.svg'
+menu-button-padding=-1
+menu-button-position-offset=0
+menu-foreground-color='rgb(18,51,84)'
+menu-item-active-bg-color='rgba(18,51,84,0.15)'
+menu-item-active-fg-color='rgb(18,51,84)'
+menu-item-hover-bg-color='rgba(18,51,84,0.08)'
+menu-item-hover-fg-color='rgb(18,51,84)'
+menu-layout='runner'
+menu-position-alignment=65
+menu-separator-color='rgba(18,51,84,0.15)'
+multi-monitor=true
+override-menu-theme=false
+pop-folders-data={'Library Home': 'Library Home'}
+position-in-panel='Left'
+power-display-style='In_Line'
+power-options=[(7, true), (1, true), (0, true), (2, true), (3, true), (4, false), (5, false), (6, false)]
+prefs-visible-page=0
+runner-menu-height=800
+runner-menu-height-static=false
+runner-menu-width=600
+runner-position='Centered'
+runner-search-display-style='Grid'
+runner-searchbar-location='Top'
+runner-show-settings-button=false
+scrollbars-overlay=true
+scrollbars-visible=true
+search-entry-border-radius=(true, 25)
+show-activities-button=true
+show-category-sub-menus=true
+show-hidden-recent-files=true
+show-recently-installed-apps=true
+
+

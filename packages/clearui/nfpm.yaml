@@ -16,16 +16,16 @@ depends:
   - dconf
   - gnome-shell-extension-dash-to-dock
   - papirus-icon-theme
-  # Arcmenu, using bluebuild for it, is easier
+  - open-sans
   
 contents:
-  - src: src/90-clearui
+  - src: src/dconf/90-clearui
     dst: /etc/dconf/db/local.d/90-clearui
   - src: src/face
     dst: /etc/skel/.face
 
 scripts:
-  postinstall: src/scripts/post.sh
+  postinstall: scripts/post.sh
 
 rpm:
   buildhost: milkyway
