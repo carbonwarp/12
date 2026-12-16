@@ -1,0 +1,22 @@
+match-architectures = ["aarch64"]
+
+kargs = [
+  # Common
+  "lockdown=confidentiality",
+  "enforcing=1",
+  "audit=1",
+  "init_on_alloc=1",
+  "slab_nomerge",
+  "page_alloc.shuffle=1",
+  "randomize_kstack_offset=on",
+  "debugfs=off",
+  "random.trust_bootloader=off",
+  "iommu.strict=1",
+  "iommu.passthrough=0",
+
+  # aarch64
+  "kpti=on",
+  "ssbd=force-on",
+  "rodata=full",
+  "arm-smmu.disable_bypass=1",
+]
