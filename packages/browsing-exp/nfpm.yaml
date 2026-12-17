@@ -2,7 +2,7 @@
 name: browsing-exp
 arch: all
 platform: linux
-version: 2.0.0
+version: ${VERSION}
 release: 1
 
 maintainer: Carbonwarp <support@carbonwarp.com>

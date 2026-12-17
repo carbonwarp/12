@@ -3,7 +3,7 @@
 name: carbonwarp-backgrounds
 arch: all
 platform: linux
-version: 1.0.0
+version: ${VERSION}
 release: 1
 
 maintainer: Carbonwarp <support@carbonwarp.com>

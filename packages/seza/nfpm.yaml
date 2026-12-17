@@ -1,7 +1,7 @@
 name: seza
 platform: linux
 arch: all
-version: 1.0.0
+version: ${VERSION}
 maintainer: Carbonwarp
 homepage: https://carbonwarp.com
 description: Lock SELinux, Protect Grub, and More !
