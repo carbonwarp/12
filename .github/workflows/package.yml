@@ -36,7 +36,7 @@ jobs:
         env:
           NFPM_PASSPHRASE: ${{ secrets.NFPM_PASSPHRASE }}
         run: |
-          VERSION=${GITHUB_REF_NAME#${PKG}-v}) just -f "packages/$PKG/justfile"
+          VERSION="${GITHUB_REF_NAME#${PKG}-v}" just -f "packages/$PKG/justfile"
 
       - name: Remove signing key
         if: always()
