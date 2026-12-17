@@ -4,11 +4,11 @@
 
   # Carbonwarp 12
 
-  An Operating System. Atomic. Just as Reliable and Secure. 
-
-
-  **[Get .iso]()**
+  **WIP. Coming Soon**
 </div>
 
-**Carbonwarp 12 is an rpm based atomic desktop operating system for everyone, from first boot to production.**
+**Carbonwarp 12 is an RPM (Desktop) Linux Operating System, from first boot to production.**
 
+ - **Usability:** Designed with users in mind.
+ - **Reliability:** Just works, with no paywall.
+ - **Security:** Protected and secure, from the ground up.
