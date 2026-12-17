@@ -3,9 +3,11 @@ default: crx package
 crx:
   rm -rf dist && mkdir dist
   pnpm --dir astro build
+  jq --arg v "$VERSION" '.version = $v' astro/dist/manifest.json > dist/manifest.json
+  mv dist/manifest.json astro/dist/manifest.json
   pnpm dlx crx3 pack astro/dist -p "../../key.pem" -o "dist/browsing-exp.crx"
   SHA=$(sha256sum dist/browsing-exp.crx | cut -d' ' -f1); \
-  sed "s/SHA256/$SHA/" src/update.xml > dist/update.xml
-  
+  sed -e "s/SHA256/$SHA/" -e "s/VERSION/$VERSION/" src/update.xml > dist/update.xml
+
 package:
   nfpm package --packager rpm --target dist/browsing-exp.rpm
