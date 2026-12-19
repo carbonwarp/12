@@ -1,4 +1,3 @@
 default:
    rm -rf dist && mkdir -p dist
-   gcc -fPIC -shared -Wall -o dist/pam_seza.so src/pam/pam_seza.c -lselinux -lpam
-   nfpm package -p  rpm --config seza.nfpm --target seza/dist/seza.rpm
+   nfpm package -p  rpm --target dist/seza.rpm
