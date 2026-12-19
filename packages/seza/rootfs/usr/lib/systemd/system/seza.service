@@ -5,7 +5,7 @@ Requires=local-fs.target
 After=local-fs.target systemd-remount-fs.service
 Before=sysinit.target systemd-user-sessions.service display-manager.service shutdown.target
 Conflicts=shutdown.target
-FailureAction=poweroff
+FailureAction=poweroff-force
 
 [Service]
 Type=oneshot
