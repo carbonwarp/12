@@ -64,7 +64,6 @@ pre_dist
 *.initramfs
 *.initrd
 
-rootfs/
 chroot/
 sysroot/
 mnt/

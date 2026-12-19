@@ -1,0 +1,17 @@
+[Unit]
+Description=Force SELinux enforcing & lock policy changes
+DefaultDependencies=no
+Requires=local-fs.target
+After=local-fs.target systemd-remount-fs.service
+Before=sysinit.target systemd-user-sessions.service display-manager.service shutdown.target
+Conflicts=shutdown.target
+FailureAction=poweroff
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/seza
+
+[Install]
+WantedBy=sysinit.target
+RequiredBy=multi-user.target
