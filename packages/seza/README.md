@@ -1,24 +1,87 @@
-<div align=center>
-	<img src="../assets/seza/seza_wordmark.svg" width=200 />
-</div>
+<div align=center> <img src="../../assets/seza/seza_wordmark.svg" width=200 /> </div>
 
 # SEZA
+
 ## Security Enhanced Z Architecture
+
+SEZA is Carbonwarp's security hardening layer. It combines kernel boot arguments, sysctl settings, and a systemd service that enforces SELinux at boot, and it shuts the system down if any of that fails.
+
+SELinux labels are wrong in _live_iso_mode_, so that mode is kept as an exception. SEZA alone can't provide what isn't possible by itself: users still have to set up the rest according to their own preferences and practices.
+
 ---
 
-> [!INFO] TL:DR;
-> Before user authenticates for login, SEZA ensures that SELinux is enabled and enforcing. After authentication, SELinux helps protect the SEZA component from tampering, such as unauthorized replacement or shadowing; policy violations can be denied and logged.
+## Status
 
-SEZA locks _SELinux_ in its enforcing mode, enables the _secure_mode_policyload_ at boot (via a systemd service), and sets it to enforcing (if it is not) which locks the enforcement state and prevents policy or mode changes without a reboot (and after reboot, access will be denied via _seza_pam_ if the _LSM_'s found to be permissive / disabled).
+**v2 (Current)**
 
-> [!IMPORTANT] IMPORTANT
-> Carbonwarp OS built to revolve around SEZA in security contexts and SEZA to Carbonwarp in compatibility so, Carbonwarp has suitable base  SEZA requires which it can't enforce by itself as a package (Lockdown Integrity & Confidentiality, SELinux LSM, Systemd, Immutable Standard Bootc Root , etc)
+- Bootc kargs and sysctl configuration to enable lockdown, Yama, and other protections.
+- A systemd service that enforces SELinux and enables _secure_mode_policyload_ (if not already enabled).
+- The system shuts down if the service fails.
 
-The systemd-service loads the script after local-fs.target and before systemd-user-sessions.service. It won't fail trying to do something whose files are not mounted yet while making sure it reasonably runs before PAM (Since _pam_seza.so_ checks for SELinux's enforcing state).
+**WIP**
 
- Service `seza-grub` changes _grub_ password (with a random 128 char string atomically) each time the system boots that effectively disables editing _grub_. _pam_seza_ hooks with _system-auth_, _password-auth_ via _authselect_ and removes its shadow from _etc_ at every boot. 
+- Deny tampering vectors via SELinux policy.
+- Randomly generate the GRUB password at every boot, as atomically as possible (optional add-in).
+- Block PAM login if SEZA fails.
 
-<div align=center>
-	<img src="../assets/seza/seza.svg" width=200 /><br/>
-	<img src="../assets/seza/seza_actual.svg" width=200 />	
-</div>
+> [!IMPORTANT] Carbonwarp currently uses Fedora's kernel and components (F44). It doesn't ship additional kernel modules such as NVIDIA's, since they would need to be signed with a key that Secure Boot trusts, and by default only Microsoft-signed shims are trusted. Having users enroll our key manually would hurt the user experience, so we're waiting until we can obtain a Microsoft-signed shim. Until then, SEZA can't work to its full potential, and some measures are relaxed (e.g. `kernel.kexec_load_disabled`).
+
+---
+
+## How it works
+
+SEZA is layered into the OS image at build time. The kargs, sysctl settings, and systemd service are baked into the image itself rather than installed or configured at runtime.
+
+|Layer|Mechanism|Purpose|
+|---|---|---|
+|Boot|Bootc kargs|Kernel lockdown, memory hardening, CPU mitigations, strict IOMMU|
+|Runtime|sysctl|Restrict kernel pointer and log exposure, BPF, and ptrace|
+|Enforcement|systemd service|Enforce SELinux, enable `secure_mode_policyload`, shut down on failure|
+
+### systemd service
+
+At boot, the SEZA service:
+
+1. Verifies SELinux is enforcing, and enforces it if it isn't.
+2. Enables `secure_mode_policyload` if it isn't already on.
+3. Shuts the system down if either step fails.
+
+---
+
+## Kernel arguments (kargs) [`kargs.d/`](rootfs/usr/lib/bootc/kargs.d)
+
+Bootc Kargs are split into a common set and per-architecture sets Some notable ones:
+
+| Karg                       | Effect                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `lockdown=confidentiality` | Strongest kernel lockdown mode; blocks userspace from reading or modifying kernel memory |
+| `enforcing=1`              | Boot SELinux in enforcing mode                                                           |
+| `audit=1`                  | Enable auditing from early boot                                                          |
+| `init_on_alloc=1`          | Zero memory on allocation                                                                |
+| `slab_nomerge`             | Prevent slab cache merging, making heap exploitation harder                              |
+| `debugfs=off`              | Disable debugfs                                                                          |
+| `iommu.strict=1`           | Strict IOMMU invalidation                                                                |
+
+Architecture-specific kargs cover CPU mitigations and IOMMU settings:
+
+- **x86_64**: Spectre/L1TF/GDS/RFDS mitigations, `pti=on`, `vsyscall=none`, `tsx=off`, and forced IOMMU for Intel and AMD.
+- **aarch64**: `kpti=on`, `ssbd=force-on`, `rodata=full`, and SMMU bypass disabled.
+
+---
+
+## sysctl [`sysctl.d/`](rootfs/usr/lib/sysctl.d)
+
+| Setting                                | Effect                                    |
+| -------------------------------------- | ----------------------------------------- |
+| `kernel.kptr_restrict = 2`             | Hide kernel pointers from all users       |
+| `kernel.dmesg_restrict = 1`            | Restrict `dmesg` to privileged users      |
+| `kernel.unprivileged_bpf_disabled = 1` | Disallow unprivileged BPF                 |
+| `net.core.bpf_jit_harden = 2`          | Harden the BPF JIT for all users          |
+| `kernel.yama.ptrace_scope = 1`         | Restrict `ptrace` to descendant processes |
+
+---
+
+- `live_iso_mode` is an exception because SELinux labels are incorrect there.
+- Without a Microsoft-signed shim, some measures (such as `kernel.kexec_load_disabled`) are relaxed.
+- SEZA is a baseline, not a complete security posture. Users are responsible for configuring the rest of their system which aren't possible from SEZA's side.
+- SEZA is built only for Carbonwarp operating systems. Using SEZA on other operating systems is unsupported, and any issues that result are out-of-scope.
