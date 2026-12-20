@@ -1,0 +1,8 @@
+label: Carbonwarp
+grub2:
+  default: 0
+  timeout: 10
+  entries:
+    - name: "Carbonwarp"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Carbonwarp enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"

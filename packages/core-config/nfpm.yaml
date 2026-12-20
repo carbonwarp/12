@@ -1,0 +1,19 @@
+name: carbonwarp-core-config
+platform: linux
+arch: all
+version: ${VERSION}
+maintainer: Carbonwarp
+homepage: https://carbonwarp.com
+description: Core config for Carbonwarp family of operating systems
+license: GPL-v3
+
+contents:
+  - src: rootfs/
+    dst: /
+    type: tree
+
+rpm:
+  buildhost: milkyway
+  signature:
+    key_file: ../../private.asc
+

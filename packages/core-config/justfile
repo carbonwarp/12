@@ -1,0 +1,3 @@
+default:
+   rm -rf dist && mkdir -p dist
+   nfpm package -p  rpm --target dist/core-config.rpm
