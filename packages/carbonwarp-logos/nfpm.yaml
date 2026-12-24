@@ -40,7 +40,7 @@ replaces:
   - fedora-logos-classic
   
 scripts:
-  postinstall: src/scripts/post.sh
+  postinstall: scripts/post.sh
   
 rpm:
   buildhost: milkyway
