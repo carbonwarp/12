@@ -1,0 +1,8 @@
+org.gnome.Nautilus
+brave-origin
+cw-software
+org.gnome.Ptyxis
+org.gnome.TextEditor
+org.gnome.Calculator
+org.gnome.Snapshot
+org.gnome.Settings

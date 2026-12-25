@@ -1,0 +1,9 @@
+arcmenu@arcmenu.com
+transparent-top-bar@zhanghai.me
+tilingshell@ferrarodomenico.com
+gtk4-ding@smedius.gitlab.com
+sticky-notes@johanan.in
+places-menu@gnome-shell-extensions.gcampax.github.com
+apps-menu@gnome-shell-extensions.gcampax.github.com
+caffeine@patapon.info
+dash-to-dock@micxgx.gmail.com

@@ -1,4 +1,16 @@
-default:
-  rm -rf dist
-  mkdir dist
+default: cleanup extensions favorites
   nfpm package   --packager rpm   --target dist/clearui.rpm
+  
+cleanup:
+  rm -rf dist build
+  mkdir dist build
+  
+extensions file="src/dconf/enabled-extensions.txt":
+  printf '[org/gnome/shell]\nenabled-extensions=[' > build/zz1-enabled-extensions
+  sed "/^$/d; s/.*/'&'/" '{{file}}' | paste -sd, | tr -d '\n'  >> build/zz1-enabled-extensions
+  echo ']' >> build/zz1-enabled-extensions
+  
+favorites file="src/dconf/favorite-apps.txt":
+  printf '[org/gnome/shell]\nfavorite-apps=[' > build/zz1-favorite-apps
+  sed "/^$/d; s/.*/'&.desktop'/" '{{file}}' | paste -sd, | tr -d '\n' >> build/zz1-favorite-apps
+  echo ']' >> build/zz1-favorite-apps

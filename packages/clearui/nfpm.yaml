@@ -19,10 +19,13 @@ depends:
   - open-sans-fonts
   
 contents:
-  - src: src/dconf/90-clearui
-    dst: /etc/dconf/db/local.d/90-clearui
-  - src: src/face
-    dst: /etc/skel/.face
+  - src: rootfs/
+    dst: /
+    type: tree
+  - src: build/zz1-favorite-apps
+    dst: /etc/dconf/db/local.d/zz1-favorite-apps
+  - src: build/zz1-enabled-extensions
+    dst: /etc/dconf/db/local.d/zz1-enabled-extensions
 
 scripts:
   postinstall: scripts/post.sh
