@@ -14,7 +14,7 @@
   "BraveWebDiscoveryEnabled": false,
 
   "ExtensionSettings": {
-    "bikchadpoommgmndcnnncbclpbnocgeo": {
+    "EXTID": {
       "installation_mode": "force_installed",
       "update_url": "file:///usr/share/carbonwarp-surf/update.xml",
       "toolbar_pin": "default_unpinned"
