@@ -1,6 +1,6 @@
 org.gnome.Nautilus
 brave-origin
-cw-software
+com.carbonwarp.software
 org.gnome.Ptyxis
 org.gnome.TextEditor
 org.gnome.Calculator
