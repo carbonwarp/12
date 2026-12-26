@@ -250,7 +250,8 @@ Thumbs.db
 
 
 # ──────────────────────────────────────────────
-# .d folders inside rootfs
+# Exclude Rootfs
 # ──────────────────────────────────────────────
-!**/rootfs/**/*.d
-
+!**/rootfs/
+!**/rootfs/**/
+!**/rootfs/**

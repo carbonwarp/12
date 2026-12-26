@@ -2,13 +2,12 @@
  "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
 <Menu>
   <Name>Applications</Name>
+  <MergeFile type="parent">/etc/xdg/menus/gnome-applications.menu</MergeFile>
 
   <Menu>
     <Name>ClearUI All Apps</Name>
     <Directory>clearui-all-apps.directory</Directory>
-    <Include>
-      <All/>
-    </Include>
+    <Include><All/></Include>
   </Menu>
 
   <Layout>
