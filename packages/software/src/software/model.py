@@ -303,7 +303,7 @@ def apply_state(entries, fp_installed, rpm_names, info):
 def apply_updates(entries, fp_updates, rpm_upgrades, info, system_update):
     """Mark which installed entries have a real update.
     fp_updates / rpm_upgrades: sets, or None when that check has not (successfully) run."""
-    pending = info["pending"]
+    pending = info.get("pending_os", info["pending"])  # a package change is not an update
     for e in entries:
         e.flatpak_update = bool(fp_updates and e.flatpak_installed and e.flatpak_id in fp_updates)
         e.rpm_update = e.rpm_staged = False

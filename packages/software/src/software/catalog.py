@@ -451,7 +451,15 @@ def _component_details(el):
         if d is not None:
             dev = _plain(d, "name")
     rel = el.find("releases/release")
+    # Flathub publishes developer verification as custom values in its AppStream data.
+    custom = {v.get("key", ""): (v.text or "").strip()
+              for tag in ("custom/value", "metadata/value") for v in el.findall(tag)}
+    flag = custom.get("flathub::verification::verified")
     return {
+        # None = the data says nothing at all, so the page shows no verification row.
+        "verified": None if flag is None else flag.lower() == "true",
+        "verified_by": custom.get("flathub::verification::website")
+                       or custom.get("flathub::verification::login_name", ""),
         "name": _plain(el, "name"),
         "summary": _plain(el, "summary"),
         "description": _desc_text(el),
