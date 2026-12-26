@@ -19,7 +19,7 @@ contents:
   - src: dist/update.xml
     dst: /usr/share/carbonwarp-surf/update.xml
 
-  - src: src/carbonwarp.json
+  - src: dist/carbonwarp.json
     dst: /etc/brave/policies/managed/carbonwarp.json
     
   - src: src/Local State
