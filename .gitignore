@@ -247,3 +247,10 @@ shellcheck-*.log
 .DS_Store
 Thumbs.db
 .directory
+
+
+# ──────────────────────────────────────────────
+# .d folders inside rootfs
+# ──────────────────────────────────────────────
+!**/rootfs/**/*.d
+

@@ -1,0 +1,19 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<Menu>
+  <Name>Applications</Name>
+
+  <Menu>
+    <Name>ClearUI All Apps</Name>
+    <Directory>clearui-all-apps.directory</Directory>
+    <Include>
+      <All/>
+    </Include>
+  </Menu>
+
+  <Layout>
+    <Menuname>ClearUI All Apps</Menuname>
+    <Merge type="menus"/>
+    <Merge type="files"/>
+  </Layout>
+</Menu>

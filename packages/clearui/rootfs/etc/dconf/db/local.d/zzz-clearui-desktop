@@ -1,0 +1,15 @@
+[org/gnome/desktop/interface]
+icon-theme='Papirus'
+font-name='Open Sans 11'
+document-font-name='Open Sans 11'
+monospace-font-name='Monospace 11'
+font-antialiasing='rgba'
+font-hinting='slight'
+
+[org/gnome/desktop/wm/preferences]
+titlebar-font='Open Sans Bold 11'
+
+[org/gnome/desktop/sound]
+allow-volume-above-100-percent=true
+
+
