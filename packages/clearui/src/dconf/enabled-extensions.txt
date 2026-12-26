@@ -7,3 +7,5 @@ places-menu@gnome-shell-extensions.gcampax.github.com
 apps-menu@gnome-shell-extensions.gcampax.github.com
 caffeine@patapon.info
 dash-to-dock@micxgx.gmail.com
+global-menu@unmade.space
+just-perfection-desktop@just-perfection
