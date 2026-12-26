@@ -11,7 +11,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
-from . import catalog, flatpak, model, rpmostree, screenshots
+from . import catalog, flatpak, model, progress, rpmostree, screenshots
 from .config import Config
 from .model import AppEntry
 from .runner import Runner, capture
@@ -33,61 +33,283 @@ SCHEMES = {
 }
 SECTION_TITLES = {0: "Applications", 1: "Command-line tools", 2: "Other RPM packages"}
 PREVIEW = 12          # tiles per store section before "Show all" (12 fills 1-3 column rows)
-CSS = b"""
-.store-toolbar { padding-top: 22px; padding-bottom: 10px; }
-.navigation-sidebar { padding: 10px 6px; background: @view_bg_color; border-right: 1px solid alpha(currentColor, 0.10); }
-.navigation-sidebar-title { padding: 10px 10px 4px; color: alpha(currentColor, 0.58); font-size: 0.76em; font-weight: 700; }
-.navigation-sidebar button { min-height: 38px; border-radius: 9px; }
-.navigation-sidebar button:checked { background: alpha(@accent_bg_color, 0.16); color: @accent_color; }
-.operation-status { padding: 9px 14px; background: @headerbar_bg_color; border-bottom: 1px solid alpha(currentColor, 0.10); }
-.operation-progress { min-width: 180px; }
-.operation-progress trough { min-height: 6px; border-radius: 999px; }
-.operation-progress progress { min-height: 6px; border-radius: 999px; }
-.store-heading { font-size: 2.15em; font-weight: 750; letter-spacing: -0.035em; }
-.store-subheading { color: alpha(currentColor, 0.66); font-size: 1.02em; }
-.store-search { min-height: 42px; border-radius: 13px; }
-.store-filters { padding-top: 2px; }
-.chip { border-radius: 999px; padding: 3px 17px; min-height: 32px; }
-.chip:checked { background: alpha(@accent_bg_color, 0.16); color: @accent_color; }
-.store-action { border-radius: 999px; padding: 3px 14px; min-height: 32px; font-weight: 650; }
-.tag { border-radius: 100px; padding: 2px 9px; font-size: 0.76em; font-weight: 650;
-       background: alpha(currentColor, 0.085); }
-.tag-rpm { color: @accent_color; background: alpha(@accent_bg_color, 0.13); }
-.tag-flathub { color: @accent_color; background: alpha(@accent_bg_color, 0.13); }
-.tag-reboot { color: @warning_color; background: alpha(@warning_color, 0.15); }
-.tag-uptodate { color: @success_color; padding: 2px 9px; border-radius: 999px;
-                font-size: 0.78em; font-weight: 650; background: alpha(@success_color, 0.10); }
-.app-card { padding: 17px; border-radius: 16px; border: 1px solid alpha(currentColor, 0.09);
-            background: @card_bg_color; transition: border-color 160ms ease, background-color 160ms ease; }
-.app-card:hover { border-color: alpha(@accent_color, 0.42); background: alpha(@card_bg_color, 0.78); }
-.app-icon-well { min-width: 68px; min-height: 68px; border-radius: 17px;
-                 background: alpha(currentColor, 0.045); padding: 6px; }
-.app-title { font-size: 1.02em; font-weight: 700; }
-.tile-summary { min-height: 2.6em; line-height: 1.35; }
-.store-section { margin-top: 18px; margin-bottom: 3px; }
-.store-section-title { font-size: 1.45em; font-weight: 750; letter-spacing: -0.02em; }
-.screenshot { border-radius: 14px; }
-.details-hero { padding: 4px 0; }
-.details-icon-well { min-width: 112px; min-height: 112px; border-radius: 26px; padding: 8px;
-                     background: alpha(currentColor, 0.045); }
-.details-title { font-size: 2em; font-weight: 800; letter-spacing: -0.03em; }
-.facts-strip { border-top: 1px solid alpha(currentColor, 0.10);
-               border-bottom: 1px solid alpha(currentColor, 0.10); padding: 12px 0; }
-.fact-title { font-size: 0.7em; font-weight: 700; letter-spacing: 0.06em;
-              color: alpha(currentColor, 0.58); }
-.fact-value { font-weight: 700; font-size: 1.05em; }
-.details-description { font-size: 1.02em; line-height: 1.5; }
-.info-row { padding: 11px 0; border-bottom: 1px solid alpha(currentColor, 0.10); }
-button.store-pill, menubutton.store-pill > button {
-    background: @accent_bg_color; color: @accent_fg_color; border-radius: 999px;
-    padding: 5px 28px; min-height: 34px; font-weight: 700; box-shadow: none; }
-button.store-pill-tonal, menubutton.store-pill-tonal > button {
-    background: alpha(@error_color, 0.12); color: @error_color; border-radius: 999px;
-    padding: 5px 24px; min-height: 34px; font-weight: 700; box-shadow: none; }
-.install-action, .open-action { color: @accent_color; }
-.uninstall-action { color: @error_color; }
-"""
 
+CSS = b"""
+.store-toolbar {
+    padding-top: 22px;
+    padding-bottom: 12px;
+}
+
+/* Navigation */
+.navigation-sidebar {
+    padding: 12px 8px;
+    background: @view_bg_color;
+    border-right: 1px solid alpha(currentColor, 0.09);
+}
+
+.navigation-sidebar-title {
+    padding: 12px 10px 5px;
+    color: alpha(currentColor, 0.52);
+    font-size: 0.72em;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+}
+
+.navigation-sidebar button {
+    min-height: 38px;
+    border-radius: 7px;
+    padding: 4px 12px;
+    font-weight: 550;
+}
+
+.navigation-sidebar button:checked {
+    background: alpha(@accent_bg_color, 0.13);
+    color: @accent_color;
+}
+
+/* Operation status */
+.operation-status {
+    padding: 10px 16px;
+    background: @headerbar_bg_color;
+    border-bottom: 1px solid alpha(currentColor, 0.09);
+}
+
+.operation-progress {
+    min-width: 180px;
+}
+
+.operation-progress text {
+    font-size: 0.8em;
+    font-weight: 700;
+}
+
+.operation-progress trough,
+.operation-progress progress {
+    min-height: 5px;
+    border-radius: 4px;
+}
+
+/* Typography */
+.store-heading {
+    font-size: 2.15em;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+}
+
+.store-subheading {
+    color: alpha(currentColor, 0.62);
+    font-size: 1em;
+}
+
+.store-section-title {
+    font-size: 1.4em;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+}
+
+.app-title {
+    font-size: 1.02em;
+    font-weight: 700;
+}
+
+.details-title {
+    font-size: 2em;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+/* Search */
+.store-search {
+    min-height: 42px;
+    border-radius: 10px;
+}
+
+/* Filters */
+.store-filters {
+    padding-top: 3px;
+}
+
+.chip {
+    border-radius: 6px;
+    padding: 4px 14px;
+    min-height: 31px;
+    font-weight: 600;
+}
+
+.chip:checked {
+    background: alpha(@accent_bg_color, 0.14);
+    color: @accent_color;
+}
+
+/* Action buttons */
+.store-action {
+    border-radius: 7px;
+    padding: 4px 15px;
+    min-height: 33px;
+    font-weight: 650;
+}
+
+/* Tags */
+.tag {
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 0.74em;
+    font-weight: 650;
+    background: alpha(currentColor, 0.07);
+}
+
+.tag-rpm,
+.tag-flathub {
+    color: @accent_color;
+    background: alpha(@accent_bg_color, 0.12);
+}
+
+.tag-reboot {
+    color: @warning_color;
+    background: alpha(@warning_color, 0.13);
+}
+
+.tag-uptodate {
+    color: @success_color;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.76em;
+    font-weight: 650;
+    background: alpha(@success_color, 0.09);
+}
+
+/* App cards */
+.app-card {
+    padding: 17px;
+    border-radius: 13px;
+    border: 1px solid alpha(currentColor, 0.085);
+    background: @card_bg_color;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+.app-card:hover {
+    border-color: alpha(@accent_color, 0.38);
+    background: alpha(@accent_color, 0.025);
+}
+
+.app-icon-well {
+    min-width: 68px;
+    min-height: 68px;
+    border-radius: 14px;
+    background: alpha(currentColor, 0.045);
+    padding: 6px;
+}
+
+.tile-summary {
+    min-height: 2.6em;
+    line-height: 1.4;
+}
+
+/* Sections */
+.store-section {
+    margin-top: 20px;
+    margin-bottom: 4px;
+}
+
+/* Screenshots */
+.screenshot {
+    border-radius: 10px;
+}
+
+/* Details */
+.details-hero {
+    padding: 5px 0;
+}
+
+.details-icon-well {
+    min-width: 112px;
+    min-height: 112px;
+    border-radius: 20px;
+    padding: 8px;
+    background: alpha(currentColor, 0.045);
+}
+
+/* Facts */
+.facts-strip {
+    border-top: 1px solid alpha(currentColor, 0.09);
+    border-bottom: 1px solid alpha(currentColor, 0.09);
+    padding: 13px 0;
+}
+
+.fact-title {
+    font-size: 0.7em;
+    font-weight: 750;
+    letter-spacing: 0.075em;
+    color: alpha(currentColor, 0.54);
+}
+
+.fact-value {
+    font-weight: 700;
+    font-size: 1.05em;
+}
+
+.details-description {
+    font-size: 1.02em;
+    line-height: 1.55;
+}
+
+.info-row {
+    padding: 12px 0;
+    border-bottom: 1px solid alpha(currentColor, 0.09);
+}
+
+/* Primary buttons */
+button.store-pill,
+menubutton.store-pill > button {
+    background: @accent_bg_color;
+    color: @accent_fg_color;
+    border-radius: 8px;
+    padding: 6px 23px;
+    min-height: 36px;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+/* Destructive buttons */
+button.store-pill-tonal,
+menubutton.store-pill-tonal > button {
+    background: alpha(@error_color, 0.10);
+    color: @error_color;
+    border-radius: 8px;
+    padding: 6px 21px;
+    min-height: 36px;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+/* Button hover and interaction */
+button.store-pill:hover,
+menubutton.store-pill > button:hover {
+    background: shade(@accent_bg_color, 1.08);
+}
+
+button.store-pill-tonal:hover,
+menubutton.store-pill-tonal > button:hover {
+    background: alpha(@error_color, 0.17);
+}
+
+button:focus-visible {
+    outline: 2px solid @accent_color;
+    outline-offset: 2px;
+}
+
+/* Actions */
+.install-action,
+.open-action {
+    color: @accent_color;
+}
+
+.uninstall-action {
+    color: @error_color;
+}
+"""
 
 # ---------------------------------------------------------------- helpers
 
@@ -441,6 +663,8 @@ class Details(Gtk.Box):
         self.win, self.e, self.on_loaded = win, entry, on_loaded
         self.values, self.info_rows = {}, []
         self.has_desc, self.expanded = False, False
+        self.app_info, self.runtime = {}, ""
+        self.runtime_info, self.runtime_present = None, None
 
         self.desc = Gtk.Label(label="Loading details…", wrap=True, xalign=0, yalign=0,
                               lines=6, ellipsize=Pango.EllipsizeMode.END)
@@ -478,7 +702,7 @@ class Details(Gtk.Box):
 
     def _add_info(self, title, value, link=False):
         if not value:
-            return
+            return None
         self.values[title] = value
         row = Gtk.Box(spacing=16)
         row.add_css_class("info-row")
@@ -500,6 +724,57 @@ class Details(Gtk.Box):
         self.info_list.append(row)
         self.info_rows.append(row)
         self.info_section.set_visible(True)
+        return val
+
+    @staticmethod
+    def _set_row(label, text, ok=False):
+        label.set_label(text)
+        if ok:
+            label.add_css_class("success")
+        else:
+            label.remove_css_class("success")
+
+    def _app_size(self):
+        """Facts-strip size: disk use once installed, otherwise what has to be downloaded."""
+        first, second = (("installed", "download") if self.e.flatpak_installed
+                         else ("download", "installed"))
+        return self.app_info.get(first) or self.app_info.get(second) or ""
+
+    def refresh_state(self):
+        """Re-check what changes with installs: the app size shown and the runtime rows."""
+        if not self.runtime:
+            return
+        if self._app_size():
+            self.values["Size"] = self._app_size()
+            self._notify()
+        flatpak.runtime_installed(self.runtime, self._got_runtime_state)
+
+    def _got_runtime_state(self, present):
+        self.runtime_present = present
+        self._show_runtime()
+
+    def _show_runtime(self):
+        info, present = self.runtime_info, self.runtime_present
+        if info is not None:
+            self._set_row(self.required_row, info.get("installed") or "Unavailable")
+        if present:
+            self._set_row(self.missing_row, "✓ All runtimes present", ok=True)
+        elif present is False and info is not None:
+            sizes = [f"{info[k]} {word}" for k, word in
+                     (("download", "download"), ("installed", "on disk")) if info.get(k)]
+            self._set_row(self.missing_row, " · ".join(sizes) or "Unavailable")
+
+    def _load_runtime(self, ref):
+        self.runtime = ref
+        self.required_row = self._add_info("Required runtime size", "Checking…")
+        self.missing_row = self._add_info("Runtime to install", "Checking…")
+
+        def got(info):
+            self.runtime_info = info
+            self._show_runtime()
+        flatpak.remote_info(self.win.config["scope"], self.win.config["remote"],
+                            f"runtime/{ref}", got)
+        flatpak.runtime_installed(ref, self._got_runtime_state)
 
     def _notify(self):
         if self.on_loaded:
@@ -526,12 +801,24 @@ class Details(Gtk.Box):
         meta = meta or {}
         self._set_desc(meta.get("description", "") or meta.get("summary", ""))
         version = info.get("version") or (meta.get("release") or ("", ""))[0]
+        self.app_info = info
         self._add_info("Developer", meta.get("developer", ""))
+        verified = meta.get("verified")
+        if verified is not None:
+            via = f" · {meta['verified_by']}" if verified and meta.get("verified_by") else ""
+            row = self._add_info("Verified developer",
+                                 f"✓ Verified{via}" if verified else "Not verified")
+            self._set_row(row, row.get_label(), ok=verified)
         self._add_info("Version", version)
         self._add_info("License", meta.get("license") or info.get("license", ""))
         self._add_info("Download size", info.get("download", ""))
         self._add_info("Installed size", info.get("installed", ""))
-        self._add_info("Runtime", info.get("runtime", ""))
+        runtime = info.get("runtime", "")
+        self._add_info("Runtime", runtime)
+        if runtime.count("/") == 2:
+            self._load_runtime(runtime)
+        if self._app_size():
+            self.values["Size"] = self._app_size()
         self._add_info("Categories", ", ".join(c for c in meta.get("categories", []) if c))
         self._add_info("Website", (meta.get("urls") or {}).get("homepage", ""), link=True)
         self._add_info("Source", f"Flathub · {self.win.config['remote']}")
@@ -561,8 +848,11 @@ class Details(Gtk.Box):
         version = "-".join(x for x in (info.get("version"), info.get("release")) if x)
         self._add_info("Version", version)
         self._add_info("License", info.get("license", ""))
-        self._add_info("Size", info.get("download size") or info.get("size")
-                       or info.get("installed size", ""))
+        size = (info.get("download size") or info.get("installed size")
+                or info.get("size", ""))
+        if size.isdigit():  # `rpm -qi` prints plain bytes
+            size = GLib.format_size(int(size))
+        self._add_info("Size", size)
         self._add_info("Repository", info.get("repository") or info.get("repo")
                        or info.get("from repo", ""))
         self._add_info("Website", info.get("url", ""), link=True)
@@ -776,13 +1066,10 @@ class DetailsPage(Adw.NavigationPage):
     def _facts_loaded(self, values):
         clear_box(self.facts)
         picks = []
-        for label, key in (("Developer", "Developer"), ("Version", "Version"),
-                           ("Size", "Download size"), ("Size", "Size"),
-                           ("Source", "Source")):
+        for key in ("Developer", "Version", "Size"):
             value = values.get(key)
-            if value and label not in [p[0] for p in picks]:
-                picks.append((label, value.split(" · ")[0]))
-        picks = picks[:4]
+            if value:
+                picks.append((key, value.split(" · ")[0]))
         for i, (label, value) in enumerate(picks):
             if i:
                 self.facts.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL,
@@ -817,6 +1104,8 @@ class DetailsPage(Adw.NavigationPage):
         clear_box(self.variants)
         clear_box(self.actions)
         e, win = self.e, self.win
+        if not win.busy:
+            self.body.refresh_state()
         installed = (model.installed(e) or e.flatpak_installed
                      or e.rpm_state in model.INSTALLED_RPM)
         status = win.update_status(e) if installed else None
@@ -1300,6 +1589,8 @@ class SystemPage(Gtk.ScrolledWindow):
         for w in (self.spinner, self.btn_check, self.btn_update):
             self.row_state.add_suffix(w)
         group.add(self.row_state)
+        self.row_size = Adw.ActionRow(title="OS update size", use_markup=False, visible=False)
+        group.add(self.row_size)
         box.append(group)
 
         self.progress_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -1460,13 +1751,18 @@ class SystemPage(Gtk.ScrolledWindow):
             details.append(("Architecture", architecture))
         return details
 
-    def on_line(self, line):
-        """Real progress of the running rpm-ostree command."""
-        m = re.search(r"(\d{1,3})%", line)
-        if m:
-            self.bar.set_fraction(min(int(m.group(1)), 100) / 100)
-        else:
+    def on_line(self, line, fraction):
+        """Real progress of the running rpm-ostree upgrade."""
+        if fraction is None:
             self.bar.pulse()
+        else:
+            self.bar.set_show_text(True)
+            self.bar.set_fraction(fraction)
+        m = re.search(r"Will download: \d+ packages? \((.+)\)", line)
+        if m:
+            self.win.sys["size"] = f"{m.group(1)} to download"
+            self.row_size.set_subtitle(self.win.sys["size"])
+            self.row_size.set_visible(True)
         text = line.strip()
         if text:
             self.phase.set_label(text[:120])
@@ -1476,6 +1772,8 @@ class SystemPage(Gtk.ScrolledWindow):
         info, sysinfo = w.info, w.sys
         working = w.busy and w.op_kind == "system"
         checking = sysinfo["checking"]
+        package_work = w.busy and w.op_kind == "package"
+        pending_os = info.get("pending_os", info["pending"])
 
         # Show the real booted deployment checksum when the status parser provides it.
         deployment_id = info.get("booted_checksum") or info.get("booted_id")
@@ -1490,12 +1788,16 @@ class SystemPage(Gtk.ScrolledWindow):
             state = "rpm-ostree is not available on this system"
         elif working:
             state = "Downloading and staging the update…"
+        elif package_work:
+            state = "Waiting for the package change to finish"
         elif checking:
             state = "Checking for updates…"
-        elif info["pending"]:
+        elif pending_os:
             state = ("Update staged" if info.get("staged") else "Update ready") + " · restart to apply it"
         elif sysinfo["available"]:
             state = "Update available" + (f": {sysinfo['version']}" if sysinfo["version"] else "")
+        elif info["pending"]:
+            state = "Package changes staged · restart to apply them"
         elif sysinfo["available"] is False:
             state = "Your system is up to date"
         else:
@@ -1505,11 +1807,16 @@ class SystemPage(Gtk.ScrolledWindow):
         self.spinner.set_spinning(working or checking)
         self.spinner.set_visible(working or checking)
         self.btn_check.set_sensitive(w.rpm_enabled and not w.busy and not checking)
-        self.btn_update.set_visible(bool(sysinfo["available"]) and not info["pending"])
+        self.btn_update.set_visible(bool(sysinfo["available"]) and not pending_os)
+        size = sysinfo.get("size")
+        self.row_size.set_subtitle(size or ("Calculating…" if size is None else
+                                            "Known once the download starts"))
+        self.row_size.set_visible(bool(sysinfo["available"]))
         self.btn_update.set_sensitive(not w.busy and not checking)
         self.progress_box.set_visible(working)
         if not working:
             self.bar.set_fraction(0)
+            self.bar.set_show_text(False)
             self.phase.set_label("")
         shown_err = err if (err and not working and not checking) else ""
         self.error.set_label(shown_err)
@@ -1550,7 +1857,8 @@ class StoreWindow(Adw.ApplicationWindow):
         self.fp_installed, self.rpm_names = set(), set()
         self.fp_updates = None         # None = not (successfully) checked
         self.rpm_upgrades = None
-        self.sys = {"checking": False, "available": None, "version": "", "error": None}
+        self.sys = {"checking": False, "available": None, "version": "", "error": None,
+                    "size": None}     # size: None = being calculated, "" = unknown
         self.checking_updates, self._recheck = False, False
         self.details = None
         self.status_error = None       # last `rpm-ostree status` failure
@@ -1917,8 +2225,10 @@ class StoreWindow(Adw.ApplicationWindow):
             if catalog.dnf_available():
                 starters["rpm"] = lambda cb: catalog.in_thread(
                     lambda: catalog.dnf_upgrades(refresh_md), cb)
-            starters["sys"] = lambda cb: rpmostree.check_update(lambda a, v, e: cb((a, v, e)))
-            self.sys["checking"] = True
+            # A check during our own rpm-ostree command would collide with its transaction.
+            if not (self.busy and self.op_kind != "app"):
+                starters["sys"] = lambda cb: rpmostree.check_update(lambda a, v, e: cb((a, v, e)))
+                self.sys["checking"] = True
         self.system_page.refresh()
         for f in self.feeds:
             f.update_cards()
@@ -1930,13 +2240,21 @@ class StoreWindow(Adw.ApplicationWindow):
         self.rpm_upgrades = None if (rpm is None or isinstance(rpm, Exception)) else set(rpm)
         if "sys" in r:
             available, version, err = r["sys"]
-            self.sys = {"checking": False, "available": available, "version": version, "error": err}
+            self.sys["checking"] = False
+            if available is not None or err:     # None without error: daemon was busy
+                self.sys.update(available=available, version=version, error=err, size=None)
+                if available:
+                    rpmostree.update_size(self._got_update_size)
         self.checking_updates = False
         self.apply(self.entries)
         self._redraw()
         if self._recheck:
             self._recheck = False
             self.refresh_updates()
+
+    def _got_update_size(self, text):
+        self.sys["size"] = text
+        self.system_page.refresh()
 
     # ----- install / update / uninstall (only ever from an explicit button) -----
 
@@ -1986,7 +2304,7 @@ class StoreWindow(Adw.ApplicationWindow):
             return
         argv = (rpmostree.install_argv(e.rpm_pkg) if op == "install"
                 else rpmostree.uninstall_argv(e.rpm_pkg))
-        self.run_command(argv, reboot=True, kind="system")
+        self.run_command(argv, reboot=True, kind="package")
 
     def update_system(self):
         self.run_command(rpmostree.update_argv(), reboot=True, kind="system")
@@ -2103,20 +2421,32 @@ class StoreWindow(Adw.ApplicationWindow):
             self.operation_progress.set_show_text(False)
             self.operation_label.set_label("")
 
+    def _show_fraction(self, fraction):
+        if fraction is None:
+            return
+        if fraction <= 0:
+            self._set_operation_indeterminate(reset=True)
+            return
+        self._op_progress_determinate = True
+        if self._op_pulse_id:
+            GLib.source_remove(self._op_pulse_id)
+            self._op_pulse_id = 0
+        self.operation_progress.set_show_text(True)
+        self.operation_progress.set_fraction(fraction)
+        self.operation_progress.set_text(f"{int(fraction * 100)}%")
+
     def run_command(self, argv, reboot=False, after=None, kind="app"):
         if self.busy:
             self.toast("Another operation is still running")
             return
         command = " ".join(argv)
-        verb = "Working"
-        lowered = command.lower()
-        for key, label in (("install", "Installing"), ("uninstall", "Uninstalling"),
-                           ("remove", "Removing"), ("update", "Updating"),
-                           ("upgrade", "Updating"), ("refresh", "Refreshing package data"),
-                           ("check", "Checking for updates")):
-            if key in lowered:
-                verb = label
-                break
+        words = argv[1:2]
+        verb = {"install": "Installing", "uninstall": "Uninstalling", "update": "Updating",
+                "upgrade": "Updating", "refresh-md": "Refreshing package data"}.get(
+                    words[0] if words else "", "Working")
+        ostree = argv[0] == "rpm-ostree"
+        real_argv = (rpmostree.pty_argv(argv) if ostree
+                     else flatpak.progress_argv(argv, self.config["remote"]))
         self.set_busy(True, kind)
         self.operation_label.set_label(f"{verb}…")
         if self._op_pulse_id:
@@ -2125,52 +2455,44 @@ class StoreWindow(Adw.ApplicationWindow):
         self._set_operation_indeterminate(reset=True)
         self.console.clear()
         self.console.append("$ " + command)
+        state = {"error": "", "busy": False, "last": "", "waited": 0, "retries": 0}
 
         def on_line(line):
-            self.console.append(line)
             text = line.strip()
-            if text:
-                self.operation_label.set_label(f"{verb}…  {text[:140]}")
-            # Flatpak can spend a long time installing/downloading a runtime while
-            # reporting 0%. Treat that as an unknown phase, not a real 0-percent bar.
-            # Runtime/app deployment messages also start a fresh indeterminate phase,
-            # so a previous app download percentage cannot get stuck on screen.
-            lowered = text.casefold()
-            phase_start = any(token in lowered for token in (
-                "installing runtime", "installing app", "downloading runtime",
-                "downloading app", "deploying runtime", "deploying app",
-                "pulling runtime", "pulling app", "checking out runtime",
-            ))
-            match = re.search(r"(?<!\d)(\d{1,3})(?:\.\d+)?%", line)
-            if phase_start:
+            if not text or text == state["last"]:
+                return
+            state["last"] = text
+            self.console.append(text)
+            if rpmostree.BUSY_TEXT in text:
+                state["busy"] = True
+            if text.casefold().startswith("error:"):
+                state["error"] = text[6:].strip()
+            fraction = progress.fraction(text)
+            # A new phase without a figure must not keep the previous percentage on screen.
+            if fraction is None and progress.new_phase(text):
                 self._set_operation_indeterminate(reset=True)
-            if match:
-                percent = min(100, max(0, int(match.group(1))))
-                if percent == 0:
-                    self._set_operation_indeterminate(reset=True)
-                else:
-                    self._op_progress_determinate = True
-                    if self._op_pulse_id:
-                        GLib.source_remove(self._op_pulse_id)
-                        self._op_pulse_id = 0
-                    self.operation_progress.set_show_text(True)
-                    self.operation_progress.set_fraction(percent / 100.0)
-                    self.operation_progress.set_text(f"{percent}%")
+            self._show_fraction(fraction)
+            self.operation_label.set_label(f"{verb}…  {text[:140]}")
             if kind == "system":
-                self.system_page.on_line(line)
+                self.system_page.on_line(text, fraction)
 
         def done(status):
             self.console.append(f"[exit {status}]")
-            if status == 0:
-                self.operation_progress.set_fraction(1.0)
-                self.operation_label.set_label("Completed")
-            else:
-                self.operation_label.set_label("Operation failed")
+            # Someone else grabbed the daemon between our idle check and the start: wait again.
+            if status != 0 and ostree and state["busy"] and state["retries"] < 5:
+                state["retries"] += 1
+                state["busy"], state["error"] = False, ""
+                GLib.timeout_add_seconds(3, lambda: start() and False)
+                return
+            finish(status)
+
+        def finish(status):
             self.set_busy(False)
             if status != 0:
-                self.toast(f"Command failed (exit {status})")
+                why = state["error"] or f"exit {status}"
+                self.toast(f"{verb} failed: {why[:160]}")
                 if kind == "system":
-                    self.sys["error"] = f"The command failed (exit {status}). See the output below."
+                    self.sys["error"] = f"The update failed: {why}"
             else:
                 self.toast("Done. Reboot required to apply changes." if reboot else "Done")
                 if kind == "system":
@@ -2181,8 +2503,30 @@ class StoreWindow(Adw.ApplicationWindow):
                 self.refresh_state()
                 self.refresh_updates()
 
-        self.runner = Runner(on_line, done)  # keep a reference
-        self.runner.run(argv)
+        def launch():
+            state["last"] = ""
+            self.runner = Runner(on_line, done)  # keep a reference
+            self.runner.run(real_argv)
+
+        def start():
+            if not ostree:
+                launch()
+                return
+            rpmostree.active_transaction(when_checked)
+
+        def when_checked(title):
+            if title is None:
+                launch()
+                return
+            if state["waited"] >= 600:
+                state["error"] = f"rpm-ostree stayed busy ({title}). Try again later."
+                finish(-1)
+                return
+            state["waited"] += 3
+            self.operation_label.set_label(f"Waiting for rpm-ostree to finish: {title}…")
+            GLib.timeout_add_seconds(3, lambda: start() and False)
+
+        start()
 
     def _on_refresh(self, *_):
         """Manual refresh: re-download AppStream (Flathub) and repo metadata (rpm-ostree),
@@ -2194,7 +2538,7 @@ class StoreWindow(Adw.ApplicationWindow):
 
         def rpm_step():
             if self.rpm_enabled:
-                self.run_command(rpmostree.refresh_md_argv(), kind="system", after=finish)
+                self.run_command(rpmostree.refresh_md_argv(), kind="metadata", after=finish)
             else:
                 finish()
 

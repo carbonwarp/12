@@ -3,6 +3,7 @@ import os
 import platform
 import re
 import shutil
+import sys
 
 from .runner import capture
 
@@ -53,6 +54,30 @@ def installed_ids(scope, callback):
     capture(["flatpak", "list", "--app", *_scope(scope), "--columns=application"], done)
 
 
+def _has_libflatpak():
+    try:
+        import gi
+        gi.require_version("Flatpak", "1.0")
+        from gi.repository import Flatpak  # noqa: F401
+        return True
+    except (ImportError, ValueError):
+        return False
+
+
+def progress_argv(argv, remote="flathub"):
+    """Swap a system install/update command for the libflatpak helper, which reports real
+    percentages (`--noninteractive` prints none). Returns argv unchanged when not possible."""
+    if argv[:1] != ["flatpak"] or len(argv) < 3 or argv[1] not in ("install", "update"):
+        return argv
+    if "--system" not in argv or "--appstream" in argv or not _has_libflatpak():
+        return argv
+    helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fp_progress.py")
+    names = [a for a in argv[2:] if not a.startswith("-")]
+    if argv[1] == "install":
+        return [sys.executable, helper, "install", *names]          # remote, app id
+    return [sys.executable, helper, "update", *names]               # [app id]
+
+
 def install_argv(app_id, remote, scope):
     return ["flatpak", "install", *_scope(scope), "-y", "--noninteractive", remote, app_id]
 
@@ -94,15 +119,35 @@ def icon_path(app_id, remote, scope):
     return None
 
 
-def remote_info(scope, remote, app_id, callback):
-    """`flatpak remote-info` as a dict with lower-case keys (version, license, download, installed...)."""
-    def done(status, out, err):
-        info = {}
-        if status == 0:
-            for line in out.splitlines():
-                m = re.match(r"^\s*([A-Za-z][A-Za-z ]*?):\s*(.+)$", line)
-                if m:
-                    info.setdefault(m.group(1).strip().lower(), m.group(2).strip())
-        callback(info)
-    capture(["flatpak", "remote-info", *_scope(scope), remote, app_id], done,
-            env={"LC_ALL": "C"}, timeout=30)
+def parse_info(out):
+    """`flatpak remote-info` output as a dict. Newer flatpak says "Download Size" /
+    "Installed Size" where older releases say "Download" / "Installed": normalise to the latter."""
+    info = {}
+    for line in out.splitlines():
+        m = re.match(r"^\s*([A-Za-z][A-Za-z -]*?):\s*(.+)$", line)
+        if m:
+            key = m.group(1).strip().lower()
+            if key in ("download size", "installed size"):
+                key = key.split()[0]
+            info.setdefault(key, m.group(2).strip())
+    return info
+
+
+def remote_info(scope, remote, ref, callback):
+    """`flatpak remote-info` of an app id or full ref, as a dict ({} on failure).
+    An app with several branches makes the bare id ambiguous, so "stable" is tried next."""
+    def run(name, retry):
+        def done(status, out, err):
+            if status != 0 and retry:
+                run(retry, None)
+                return
+            callback(parse_info(out) if status == 0 else {})
+        # C.UTF-8, not C: sizes contain a no-break space that plain C would mangle.
+        capture(["flatpak", "remote-info", *_scope(scope), remote, name], done,
+                env={"LC_ALL": "C.UTF-8"}, timeout=30)
+    run(ref, None if "/" in ref else f"{ref}//stable")
+
+
+def runtime_installed(ref, callback):
+    """callback(bool): is the runtime present in any installation?"""
+    capture(["flatpak", "info", f"runtime/{ref}"], lambda st, out, err: callback(st == 0))
