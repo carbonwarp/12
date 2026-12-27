@@ -26,6 +26,7 @@ RUN printf '%s\n' \
 
 RUN dnf install -y --setopt=install_weak_deps=False \
       nodejs24-bin nodejs24-npm-bin \
+      openssl \
       git \
       neovim python3-neovim ripgrep fd-find \
       tar gzip \
