@@ -7,7 +7,8 @@ caffeine@patapon.info
 dash-to-dock@micxgx.gmail.com
 just-perfection-desktop@just-perfection
 
-# Keep in this order
 apps-menu@gnome-shell-extensions.gcampax.github.com
 places-menu@gnome-shell-extensions.gcampax.github.com
 global-menu@unmade.space
+
+clearui@carbonwarp.com
