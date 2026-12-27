@@ -1,8 +1,12 @@
 org.gnome.Nautilus
 brave-origin
+
 com.carbonwarp.software
+com.carbonwarp.luna.desktop
+
 org.gnome.Ptyxis
 org.gnome.TextEditor
 org.gnome.Calculator
 org.gnome.Snapshot
 org.gnome.Settings
+
