@@ -1,6 +1,4 @@
-transparent-top-bar@zhanghai.me
 arcmenu@arcmenu.com
-
 
 tilingshell@ferrarodomenico.com
 gtk4-ding@smedius.gitlab.com

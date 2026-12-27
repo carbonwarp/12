@@ -26,6 +26,10 @@ contents:
     dst: /etc/dconf/db/local.d/zz1-favorite-apps
   - src: build/zz1-enabled-extensions
     dst: /etc/dconf/db/local.d/zz1-enabled-extensions
+  
+  - src: clearui@carbonwarp.com/
+    dst: /usr/share/gnome-shell/extensions/clearui@carbonwarp.com/
+    type: tree
 
 scripts:
   postinstall: scripts/post.sh

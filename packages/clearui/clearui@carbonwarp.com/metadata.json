@@ -1,0 +1,6 @@
+{
+  "uuid": "clearui@carbonwarp.com",
+  "name": "Clear UI",
+  "description": "Clear UI",
+  "shell-version": ["49", "50", "51"]
+}

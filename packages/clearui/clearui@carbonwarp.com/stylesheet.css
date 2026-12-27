@@ -1,0 +1,16 @@
+#panel {
+    background-color: rgba(0, 0, 0, 0.35);
+    transition-duration: 250ms;
+}
+
+#panel.myos-dark {
+    background-color: #2e2e32;
+}
+
+#panel.myos-light {
+    background-color: #ffffff;
+}
+
+#panel.myos-light .panel-button {
+    color: #222226;
+}
