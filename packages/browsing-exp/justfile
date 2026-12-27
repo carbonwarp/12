@@ -1,15 +1,22 @@
 default: crx package
 
 crx:
+  #!/usr/bin/env bash
+  set -euo pipefail
   rm -rf dist && mkdir dist
   pnpm --dir astro build
   jq --arg v "$VERSION" '.version = $v' astro/dist/manifest.json > dist/manifest.json
   mv dist/manifest.json astro/dist/manifest.json
-  pnpm dlx crx3 pack astro/dist -p "../../key.pem" -o "dist/browsing-exp.crx"
-  SHA=$(sha256sum dist/browsing-exp.crx | cut -d' ' -f1); \
-  ID=$(openssl pkey -in ../../key.pem -pubout -outform DER | sha256sum | head -c32 | tr '0-9a-f' 'a-p'); \
-  sed -e "s/SHA256/$SHA/" -e "s/VERSION/$VERSION/" -e "s/EXTID/$ID/" src/update.xml > dist/update.xml; \
-  sed -e "s/EXTID/$ID/" src/carbonwarp.json > dist/carbonwarp.json
+
+  KEY=$(mktemp)
+  trap 'rm -f "$KEY"' EXIT
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$KEY"
+
+  pnpm dlx crx3 pack astro/dist -p "$KEY" -o dist/browsing-exp.crx
+  SHA=$(sha256sum dist/browsing-exp.crx | cut -d' ' -f1)
+  ID=$(openssl pkey -in "$KEY" -pubout -outform DER | sha256sum | head -c32 | tr '0-9a-f' 'a-p')
+  sed -e "s/SHA256/$SHA/" -e "s/VERSION/$VERSION/" -e "s/EXTID/$ID/" src/update.xml > dist/update.xml
+  sed "s/EXTID/$ID/" src/carbonwarp.json > dist/carbonwarp.json
 
 package:
   nfpm package --packager rpm --target dist/browsing-exp.rpm
