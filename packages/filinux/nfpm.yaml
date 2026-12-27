@@ -33,6 +33,10 @@ contents:
     dst: /etc/skel/.config/Filee/settings.json
     type: config|noreplace
     
+  - src: /usr/lib/carbonwarp/filee/gnome/filee-donut@filee.sh
+    dst: /usr/share/gnome-shell/extensions/filee-donut@filee.sh
+    type: symlink
+    
 scripts:
   postinstall: src/scripts/post.sh
 
