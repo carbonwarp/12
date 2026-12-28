@@ -16,7 +16,7 @@ crx:
   SHA=$(sha256sum dist/browsing-exp.crx | cut -d' ' -f1)
   ID=$(openssl pkey -in "$KEY" -pubout -outform DER | sha256sum | head -c32 | tr '0-9a-f' 'a-p')
   sed -e "s/SHA256/$SHA/" -e "s/VERSION/$VERSION/" -e "s/EXTID/$ID/" src/update.xml > dist/update.xml
-  sed "s/EXTID/$ID/" src/carbonwarp.json > dist/carbonwarp.json
+  sed "s/EXTID/$ID/" src/managed.json > dist/managed.json
 
 package:
   nfpm package --packager rpm --target dist/browsing-exp.rpm
