@@ -2,7 +2,7 @@ org.gnome.Nautilus
 brave-origin
 
 com.carbonwarp.software
-com.carbonwarp.luna.desktop
+com.carbonwarp.luna
 
 org.gnome.Ptyxis
 org.gnome.TextEditor
