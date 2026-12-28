@@ -14,13 +14,17 @@ description: Carbonwarp 12 UI - ClearUI
 
 depends:
   - dconf
-  - gnome-shell-extension-dash-to-dock
   - papirus-icon-theme
   - open-sans-fonts
+  - gnome-shell-extension-caffeine
+  - gnome-shell-extension-dash-to-dock
   
 contents:
   - src: rootfs/
     dst: /
+    type: tree
+  - src: build/extensions/
+    dst: /usr/share/gnome-shell/extensions/
     type: tree
   - src: build/zz1-favorite-apps
     dst: /etc/dconf/db/local.d/zz1-favorite-apps

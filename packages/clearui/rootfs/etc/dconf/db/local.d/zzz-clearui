@@ -1,0 +1,31 @@
+[org/gnome/shell/extensions/clearui]
+# Show the Apps menu
+show-apps=true
+# Show the Paths menu
+show-paths=true
+# Put the clock on the right side of the top bar
+clock-right=true
+# Position of the clock among the right-side indicators
+clock-offset=2
+# Apps menu width in pixels
+apps-width=480
+# Apps menu height in pixels
+apps-height=480
+# Paths menu alignment, 0 to 1
+paths-menu-alignment=0.5
+# strftime-style clock format; empty uses the GNOME clock
+clock-format=''
+# Screen edge of the top bar
+panel-position='top'
+# Translucent top bar
+translucent=true
+# Fully transparent top bar (overrides translucent)
+transparent=false
+# Solid top bar while a window touches it
+solid-on-touch=true
+# Opacity of the translucent top bar
+panel-opacity=0.35
+# Solid top bar color in dark style
+dark-color='#2e2e32'
+# Solid top bar color in light style
+light-color='#ffffff'

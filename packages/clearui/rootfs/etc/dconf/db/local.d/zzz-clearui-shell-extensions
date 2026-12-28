@@ -12,19 +12,6 @@ popup-blur-sigma=0
 popup-opacity=100
 shortcut-menus-enabled=false
 
-[org/gnome/shell/extensions/just-perfection]
-accessibility-menu=true
-activities-button=true
-clock-menu=true
-clock-menu-position=1
-clock-menu-position-offset=2
-dash-icon-size=0
-keyboard-layout=true
-looking-glass-height=0
-osd-position=0
-panel=true
-panel-in-overview=false
-
 [org/gnome/shell/extensions/caffeine]
 cli-toggle=false
 enable-fullscreen=false

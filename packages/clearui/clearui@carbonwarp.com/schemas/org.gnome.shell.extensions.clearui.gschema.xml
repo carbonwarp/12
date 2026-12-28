@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.clearui" path="/org/gnome/shell/extensions/clearui/">
+    <key name="show-apps" type="b">
+      <default>true</default>
+      <summary>Show the Apps menu</summary>
+    </key>
+    <key name="show-paths" type="b">
+      <default>true</default>
+      <summary>Show the Paths menu</summary>
+    </key>
+    <key name="clock-right" type="b">
+      <default>true</default>
+      <summary>Put the clock on the right side of the top bar</summary>
+    </key>
+    <key name="clock-offset" type="i">
+      <default>2</default>
+      <summary>Position of the clock among the right-side indicators</summary>
+      <range min="0" max="20"/>
+    </key>
+    <key name="apps-width" type="i">
+      <default>480</default>
+      <summary>Apps menu width in pixels</summary>
+      <range min="380" max="1200"/>
+    </key>
+    <key name="apps-height" type="i">
+      <default>480</default>
+      <summary>Apps menu height in pixels</summary>
+      <range min="200" max="1200"/>
+    </key>
+    <key name="paths-menu-alignment" type="d">
+      <default>0.5</default>
+      <summary>Paths menu alignment, 0 to 1</summary>
+      <range min="0.0" max="1.0"/>
+    </key>
+    <key name="clock-format" type="s">
+      <default>''</default>
+      <summary>strftime-style clock format; empty uses the GNOME clock</summary>
+    </key>
+    <key name="panel-position" type="s">
+      <choices><choice value="top"/><choice value="bottom"/></choices>
+      <default>'top'</default>
+      <summary>Screen edge of the top bar</summary>
+    </key>
+    <key name="translucent" type="b">
+      <default>true</default>
+      <summary>Translucent top bar</summary>
+    </key>
+    <key name="transparent" type="b">
+      <default>false</default>
+      <summary>Fully transparent top bar (overrides translucent)</summary>
+    </key>
+    <key name="solid-on-touch" type="b">
+      <default>true</default>
+      <summary>Solid top bar while a window touches it</summary>
+    </key>
+    <key name="panel-opacity" type="d">
+      <default>0.35</default>
+      <summary>Opacity of the translucent top bar</summary>
+      <range min="0.0" max="1.0"/>
+    </key>
+    <key name="dark-color" type="s">
+      <default>'#2e2e32'</default>
+      <summary>Solid top bar color in dark style</summary>
+    </key>
+    <key name="light-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>Solid top bar color in light style</summary>
+    </key>
+  </schema>
+</schemalist>

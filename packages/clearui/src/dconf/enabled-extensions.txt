@@ -1,14 +1,9 @@
+clearui@carbonwarp.com
 arcmenu@arcmenu.com
 filee-donut@filee.sh
 tilingshell@ferrarodomenico.com
 gtk4-ding@smedius.gitlab.com
 sticky-notes@johanan.in
 caffeine@patapon.info
-dash-to-dock@micxgx.gmail.com
-just-perfection-desktop@just-perfection
-
-apps-menu@gnome-shell-extensions.gcampax.github.com
-places-menu@gnome-shell-extensions.gcampax.github.com
 global-menu@unmade.space
 
-clearui@carbonwarp.com

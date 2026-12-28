@@ -1,16 +1,8 @@
-#panel {
-    background-color: rgba(0, 0, 0, 0.35);
-    transition-duration: 250ms;
-}
-
-#panel.myos-dark {
-    background-color: #2e2e32;
-}
-
-#panel.myos-light {
-    background-color: #ffffff;
-}
-
-#panel.myos-light .panel-button {
-    color: #222226;
-}
+.clearui-flush .popup-menu-content { margin-left: 0; }
+#panel { transition-duration: 250ms; }
+#panel.clearui-instant, #panel.clearui-instant .panel-button { transition-duration: 0ms; }
+#panel.clearui-light .panel-button { color: #222226; }
+/* Keeps white text and icons readable over a bright wallpaper */
+#panel.clearui-transparent .panel-button { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.clearui-row { padding: 6px 10px; border-radius: 8px; }
+.clearui-row:hover, .clearui-row:focus { background-color: rgba(128, 128, 128, 0.25); }

@@ -1,16 +1,18 @@
-default: cleanup extensions favorites
+default: cleanup dconf install-extensions
   nfpm package   --packager rpm   --target dist/clearui.rpm
   
 cleanup:
   rm -rf dist build
   mkdir dist build
   
-extensions file="src/dconf/enabled-extensions.txt":
+dconf enabled-extensions="src/dconf/enabled-extensions.txt" favorite-apps="src/dconf/favorite-apps.txt":
   printf '[org/gnome/shell]\nenabled-extensions=[' > build/zz1-enabled-extensions
-  sed "s/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; s/.*/'&'/" '{{file}}' | paste -sd, | tr -d '\n' >> build/zz1-enabled-extensions
+  sed "s/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; s/.*/'&'/" '{{enabled-extensions}}' | paste -sd, | tr -d '\n' >> build/zz1-enabled-extensions
   echo ']' >> build/zz1-enabled-extensions
-
-favorites file="src/dconf/favorite-apps.txt":
+  
   printf '[org/gnome/shell]\nfavorite-apps=[' > build/zz1-favorite-apps
-  sed "s/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; s/.*/'&.desktop'/" '{{file}}' | paste -sd, | tr -d '\n' >> build/zz1-favorite-apps
+  sed "s/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d; s/.*/'&.desktop'/" '{{favorite-apps}}' | paste -sd, | tr -d '\n' >> build/zz1-favorite-apps
   echo ']' >> build/zz1-favorite-apps
+  
+install-extensions:
+  bash packaging/install-gnome-extensions.sh
