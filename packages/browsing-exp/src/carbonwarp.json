@@ -1,7 +1,7 @@
 {
   "HomepageIsNewTabPage": true,
   "ShowHomeButton": true,
-  "RestoreOnStartup": 5,
+  "RestoreOnStartup": 1,
 
   "BraveRewardsDisabled": true,
   "BraveWalletDisabled": true,
