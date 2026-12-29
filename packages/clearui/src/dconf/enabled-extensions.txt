@@ -5,5 +5,6 @@ tilingshell@ferrarodomenico.com
 gtk4-ding@smedius.gitlab.com
 sticky-notes@johanan.in
 caffeine@patapon.info
+dash-to-dock@micxgx.gmail.com
 global-menu@unmade.space
 

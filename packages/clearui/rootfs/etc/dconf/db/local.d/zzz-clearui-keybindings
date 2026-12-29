@@ -1,7 +1,7 @@
 [org/gnome/settings-daemon/plugins/media-keys]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/luna/']
 
-[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1]
-binding='<Shift><Super>F23'
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/luna]
+binding='<Shift><Super>0xc9'
 command='carbonwarp-luna'
 name='Luna Right Super'

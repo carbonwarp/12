@@ -1,6 +1,8 @@
-default: cleanup dconf install-extensions
+default: cleanup dconf install-extensions clearui-ext package
+ 
+package:
   nfpm package   --packager rpm   --target dist/clearui.rpm
-  
+
 cleanup:
   rm -rf dist build
   mkdir dist build
@@ -16,3 +18,8 @@ dconf enabled-extensions="src/dconf/enabled-extensions.txt" favorite-apps="src/d
   
 install-extensions:
   bash packaging/install-gnome-extensions.sh
+  
+clearui-ext:
+  glib-compile-schemas  clearui@carbonwarp.com/schemas
+
+cache: dconf clearui-ext package
