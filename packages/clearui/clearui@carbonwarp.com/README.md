@@ -1,6 +1,6 @@
 # clearui
 
-Apps and Paths menus, clock placement and an adaptive top bar
+Apps and Paths menus, clock placement, notification position and an adaptive top bar
 for GNOME Shell 45-50. ArcMenu and Global Menu work alongside it.
 
 ## Install

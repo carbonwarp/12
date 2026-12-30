@@ -1,0 +1,32 @@
+[org/gnome/shell]
+enabled-extensions=['clearui@carbonwarp.com']
+
+[org/gnome/shell/extensions/clearui]
+caffeine-active=true
+caffeine-show=true
+clock-offset=0
+clock-right=true
+dock-icon-size=28
+dock-show=false
+dock-transparent=false
+notification-position='top-right'
+show-apps=false
+show-paths=false
+solid-on-touch=false
+transparent=true
+
+[org/gnome/desktop/interface]
+icon-theme='Papirus'
+font-name='Open Sans 11'
+document-font-name='Open Sans 11'
+monospace-font-name='Monospace 11'
+font-antialiasing='rgba'
+font-hinting='slight'
+accent-color='red'
+
+[org/gnome/desktop/background]
+primary-color='#1b1f28ff'
+color-shading-type='solid'
+picture-uri='file:///usr/share/backgrounds/carbonwarp/wall.svg'
+picture-uri-dark='file:///usr/share/backgrounds/carbonwarp/wall.svg'
+picture-options='zoom'

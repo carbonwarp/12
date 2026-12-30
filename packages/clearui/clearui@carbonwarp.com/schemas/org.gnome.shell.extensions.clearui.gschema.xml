@@ -67,5 +67,17 @@
       <default>'#ffffff'</default>
       <summary>Solid top bar color in light style</summary>
     </key>
+    <key name="notification-position" type="s">
+      <choices>
+        <choice value="top-left"/>
+        <choice value="top-center"/>
+        <choice value="top-right"/>
+        <choice value="bottom-left"/>
+        <choice value="bottom-center"/>
+        <choice value="bottom-right"/>
+      </choices>
+      <default>'top-center'</default>
+      <summary>Where notification banners appear</summary>
+    </key>
   </schema>
 </schemalist>

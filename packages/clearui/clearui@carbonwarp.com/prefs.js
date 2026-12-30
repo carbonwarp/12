@@ -91,6 +91,11 @@ export default class Prefs extends ExtensionPreferences {
                 '2026-12-31  14:30:05', '14:30', 'Custom'], true);
         this._entry(clock, settings, 'clock-format', 'Custom clock format');
 
+        const notifications = this._group(page, 'Notifications');
+        this._combo(notifications, settings, watch, 'notification-position', 'Position',
+            ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'],
+            ['Top left', 'Top center', 'Top right', 'Bottom left', 'Bottom center', 'Bottom right']);
+
         const menus = this._group(page, 'Menus');
         this._switch(menus, settings, 'show-apps', 'Apps menu');
         this._switch(menus, settings, 'show-paths', 'Paths menu');
