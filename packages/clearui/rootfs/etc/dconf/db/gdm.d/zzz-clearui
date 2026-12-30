@@ -27,6 +27,6 @@ accent-color='red'
 [org/gnome/desktop/background]
 primary-color='#1b1f28ff'
 color-shading-type='solid'
-picture-uri='file:///usr/share/backgrounds/carbonwarp/wall.svg'
-picture-uri-dark='file:///usr/share/backgrounds/carbonwarp/wall.svg'
+picture-uri='file:///usr/share/backgrounds/carbonwarp-backgrounds/carbonwarp-main.svg'
+picture-uri-dark='file:///usr/share/backgrounds/carbonwarp-backgrounds/carbonwarp-main.svg'
 picture-options='zoom'
