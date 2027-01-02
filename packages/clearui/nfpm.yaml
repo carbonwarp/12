@@ -32,7 +32,7 @@ contents:
     dst: /etc/dconf/db/local.d/zz1-enabled-extensions
   
   - src: clearui@carbonwarp.com/
-    dst: /usr/share/gnome-shell/extensions/clearui@carbonwarp.com/
+    dst: /usr/share/gnome-shell/extensions/clearui@clearui.carbonwarp.com/
     type: tree
 
 scripts:

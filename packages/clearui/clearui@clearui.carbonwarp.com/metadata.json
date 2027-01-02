@@ -1,7 +1,7 @@
 {
-  "uuid": "clearui@carbonwarp.com",
+  "uuid": "clearui@clearui.carbonwarp.com",
   "name": "ClearUI",
-  "description": "Apps and Paths menus, clock position and adaptive top bar",
+  "description": "ClearUI, A Cleaner UI",
   "shell-version": ["48", "49", "50"],
   "settings-schema": "org.gnome.shell.extensions.clearui",
   "version-name": "2.0",
