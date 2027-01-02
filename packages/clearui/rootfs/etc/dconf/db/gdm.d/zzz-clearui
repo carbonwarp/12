@@ -22,7 +22,7 @@ document-font-name='Open Sans 11'
 monospace-font-name='Monospace 11'
 font-antialiasing='rgba'
 font-hinting='slight'
-accent-color='red'
+accent-color='blue'
 
 [org/gnome/desktop/background]
 primary-color='#1b1f28ff'
