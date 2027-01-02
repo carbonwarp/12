@@ -10,7 +10,6 @@ ENV CI=true \
 
 LABEL org.opencontainers.image.title="Carbonwarp CI Image" \
       org.opencontainers.image.description="Image for Carbonwarp CI" \
-      org.opencontainers.image.version="1.0.0" \
       org.opencontainers.image.authors="Carbonwarp and/or its affiliates <support@carbonwarp.com>" \
       org.opencontainers.image.url="https://carbonwarp.com" \
       org.opencontainers.image.source="https://github.com/carbonwarp/12/images/ci" \
@@ -29,7 +28,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
       openssl \
       git \
       neovim python3-neovim ripgrep fd-find \
-      tar gzip \
+      tar gzip unzip \
       gcc-x86_64-linux-gnu gcc-aarch64-linux-gnu \
       libselinux-devel pam-devel \
       findutils \
