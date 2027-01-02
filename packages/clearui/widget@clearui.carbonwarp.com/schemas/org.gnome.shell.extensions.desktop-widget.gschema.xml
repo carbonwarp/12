@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.desktop-widget" path="/org/gnome/shell/extensions/desktop-widget/">
+    <key name="enabled" type="b"><default>true</default></key>
+    <key name="show-weather" type="b"><default>true</default></key>
+    <key name="show-clock" type="b"><default>true</default></key>
+    <key name="show-calendar" type="b"><default>true</default></key>
+    <key name="weather-position" type="(ii)"><default>(-1,-1)</default></key>
+    <key name="clock-position" type="(ii)"><default>(-1,-1)</default></key>
+    <key name="calendar-position" type="(ii)"><default>(-1,-1)</default></key>
+    <key name="location-name" type="s"><default>'Negombo'</default></key>
+    <key name="latitude" type="d"><default>7.2083</default></key>
+    <key name="longitude" type="d"><default>79.8358</default></key>
+  </schema>
+</schemalist>

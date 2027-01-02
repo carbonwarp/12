@@ -1,0 +1,10 @@
+{
+  "uuid": "widget@clearui.carbonwarp.com",
+  "name": "ClearUI Widgets",
+  "description": "Add widgets to your desktop. Drag, customize, and hide as you wish.",
+  "shell-version": ["48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.clearui.widget",
+  "version-name": "2.0",
+  "url": "https://carbonwarp.com",
+  "session-modes": ["user"]
+}
